@@ -111,10 +111,6 @@ async function starte() {
   history.replaceState({ nummer: verlaufsnummer }, "");
   window.addEventListener("hashchange", wechsleAnsicht);
   document.getElementById("sprung").addEventListener("click", (e) => { e.preventDefault(); document.getElementById("inhalt").focus(); });
-  // Gedruckt wird immer hell, sonst stünde helle Schrift auf weißem Papier.
-  let schemaVorDruck;
-  window.addEventListener("beforeprint", () => { schemaVorDruck = document.documentElement.dataset.theme; document.documentElement.dataset.theme = "light"; });
-  window.addEventListener("afterprint", () => { if (schemaVorDruck) document.documentElement.dataset.theme = schemaVorDruck; else delete document.documentElement.dataset.theme; });
   let warten, breite = innerWidth;
   window.addEventListener("resize", () => { if (innerWidth === breite) return; breite = innerWidth; clearTimeout(warten); warten = setTimeout(() => document.querySelectorAll(".karteikarte").forEach((k) => k.neuZeichnen?.()), 150); });
   await zeige();

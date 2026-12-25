@@ -7,7 +7,8 @@
   --reihe-1: #257de0; --reihe-2: #f47230; --reihe-3: #00b894; --reihe-4: #f2a600; --reihe-5: #ee7fac;
   --stufe-0: #dcebfc; --stufe-1: #b6d5f8; --stufe-2: #84b9f3; --stufe-3: #519ced; --stufe-4: #2370cd; --stufe-5: #0e3d7e; --leer-1: #ecedeb; --leer-2: #c3c6c2;
 }
-@media (prefers-color-scheme: dark) {
+/* Dunkel gilt nur am Bildschirm. Auf Papier stünde sonst helle Schrift auf Weiß. */
+@media screen and (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
     --grund: #101211; --flaeche-1: #191919; --text: #efefef; --text-2: #a9aca9; --rand: #343735; --rand-feld: #767b76; --gitter: #2a2d2b;
@@ -17,13 +18,15 @@
     --stufe-0: #16304f; --stufe-1: #0f4a96; --stufe-2: #1b64be; --stufe-3: #338ced; --stufe-4: #84b9f3; --stufe-5: #cce3fd; --leer-1: #222423; --leer-2: #3c3f3d;
   }
 }
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --grund: #101211; --flaeche-1: #191919; --text: #efefef; --text-2: #a9aca9; --rand: #343735; --rand-feld: #767b76; --gitter: #2a2d2b;
-  --akzent: #84b9f3; --akzent-text: #101211; --sanft: #1b2733;
-  --kohle: #a8622a; --gas: #9887ef; --sonst-fossil: #e76624; --kern: #b865c8; --bio-sonst: #0aac23; --wasser: #338ced; --wind: #00a888; --solar: #d28e05;
-  --reihe-1: #338ced; --reihe-2: #e76624; --reihe-3: #00a888; --reihe-4: #d28e05; --reihe-5: #e24d8b;
-  --stufe-0: #16304f; --stufe-1: #0f4a96; --stufe-2: #1b64be; --stufe-3: #338ced; --stufe-4: #84b9f3; --stufe-5: #cce3fd; --leer-1: #222423; --leer-2: #3c3f3d;
+@media screen {
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --grund: #101211; --flaeche-1: #191919; --text: #efefef; --text-2: #a9aca9; --rand: #343735; --rand-feld: #767b76; --gitter: #2a2d2b;
+    --akzent: #84b9f3; --akzent-text: #101211; --sanft: #1b2733;
+    --kohle: #a8622a; --gas: #9887ef; --sonst-fossil: #e76624; --kern: #b865c8; --bio-sonst: #0aac23; --wasser: #338ced; --wind: #00a888; --solar: #d28e05;
+    --reihe-1: #338ced; --reihe-2: #e76624; --reihe-3: #00a888; --reihe-4: #d28e05; --reihe-5: #e24d8b;
+    --stufe-0: #16304f; --stufe-1: #0f4a96; --stufe-2: #1b64be; --stufe-3: #338ced; --stufe-4: #84b9f3; --stufe-5: #cce3fd; --leer-1: #222423; --leer-2: #3c3f3d;
+  }
 }
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -185,7 +188,7 @@ dialog { border: 1px solid var(--rand); border-radius: 12px; background: var(--f
 .studien { list-style: none; margin: 0; padding: 0; display: grid; gap: .9rem; } .studien a { display: block; overflow-wrap: anywhere; } .studien span { color: var(--text-2); font-size: .88rem; }
 @media (max-width: 960px) { .ichraster { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 620px) { .kartenstapel { min-width: 640px; } .wegliste li { grid-template-columns: 1.5rem 1fr; } .wegliste b { grid-column: 2; text-align: left; } .wegliste small { display: inline; margin-left: .5rem; } .studien a { padding: .3rem 0; } }
-@media print { .kopf, #fuss, .druckaus, .kartenfuss button, .umschalter, .regler, .wischhinweis, .maushinweis, .zoomleiste { display: none !important; } body { background: #fff; } main { max-width: none; padding: 0; } .karteikarte, .kachel { break-inside: avoid; } .symbol, .hundert i, .balken i, .vorher i, .legende i, .punkt { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }
+@media print { .kopf, .druckaus, .kartenfuss button, .umschalter, .regler, .wischhinweis, .maushinweis, .zoomleiste { display: none !important; } body { background: #fff; } main { max-width: none; padding: 0; } .karteikarte, .kachel { break-inside: avoid; } h2 { break-after: avoid; } .tabellenrahmen { max-height: none; overflow: visible; } .fortschritt i, .symbol, .hundert i, .balken i, .vorher i, .legende i, .punkt { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }
 .wegweiser { display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; margin: 0 0 .8rem; } .wegweiser a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
 .raster > .kachellink { flex-direction: row; align-items: center; gap: 1rem; text-decoration: none; color: var(--text); } .kachellink .symbol { width: 2.6rem; height: 2.6rem; } .kachellink strong { display: block; font-size: 1.15rem; } .kachellink span { color: var(--text-2); } .kachellink:hover { border-color: var(--akzent); }
 .druckaus { margin-bottom: 1rem; } #ich-ergebnis h3 { margin: 1.2rem 0 .5rem; } #ich-ergebnis .grosssatz { margin-top: 0; }

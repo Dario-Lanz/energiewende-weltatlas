@@ -12,6 +12,18 @@ function aehnlicheLaender(iso, ee) {
   return { start, ende, zeilen, eigen: { iso, start: eigen, ende: ee[ende][iso] } };
 }
 
+// Die Seite erfährt nicht sicher, ob ein Druckfenster aufgeht: In Fenstern fremder Apps bleibt der Aufruf ohne Wirkung und ohne Fehler.
+// Deshalb steht der Weg zur PDF nach jedem Tippen da.
+function zeigeDruckhilfe(ziel) {
+  fuelle(ziel, el("div", { class: "hinweiskasten" },
+    el("p", {}, el("strong", { text: t("So wird daraus eine PDF", "How to get a PDF") })),
+    el("ul", {},
+      el("li", { text: t("iPad und iPhone: Das Druckfenster schließen und in Safari auf Teilen tippen (Quadrat mit Pfeil nach oben; fehlt es, zuerst auf die Taste für das Seitenmenü), dann auf „Markierung“, bei Bedarf vorher auf „Mehr anzeigen“. Dort „Fertig“ (Wort oder Häkchen) und „Datei sichern in“ wählen.", "iPad and iPhone: close the print window and in Safari tap Share (square with an arrow pointing up; if it is missing, first tap the Page Menu button), then “Markup”, if needed after “View More”. There, choose “Done” (word or tick) and “Save File To”.") }),
+      el("li", { text: t("Android mit Chrome: Im Druckfenster oben statt eines Druckers „Als PDF speichern“ wählen.", "Android with Chrome: in the print window, choose “Save as PDF” at the top instead of a printer.") }),
+      el("li", { text: t("Computer: Im Druckfenster als Ziel oder Drucker „Als PDF speichern“ wählen, in Safari auf dem Mac unten „PDF“.", "Computer: in the print window, choose “Save as PDF” as the destination or printer, in Safari on a Mac “PDF” at the bottom.") })),
+    el("p", { text: t("Es ist kein Druckfenster aufgegangen? Manche Apps lassen in ihrem eigenen Fenster kein Drucken zu. Dann diese Seite in Safari oder Chrome öffnen und dort noch einmal auf den Knopf tippen.", "No print window opened? Some apps do not allow printing in their own window. In that case open this page in Safari or Chrome and tap the button again there.") })));
+}
+
 async function ansichtLage(ziel, isoText = "DEU") {
   const iso = Object.hasOwn(EWA.index.laender, isoText.toUpperCase()) ? isoText.toUpperCase() : "DEU";
   const [land, ee, werke] = await Promise.all([hole(`land/${iso}.json`), hole("karte/ee_anteil.json"), hole("kraftwerke/welt.json")]);
@@ -21,9 +33,11 @@ async function ansichtLage(ziel, isoText = "DEU") {
     const jahr = zieljahr(lage, 1, 0), doppelt = zieljahr(lage, 2, 0), oder = (j) => (j ? t(`im Jahr ${j}`, `in ${j}`) : t(`erst nach ${lage.jahr + WEGE_JAHRE}`, `only after ${lage.jahr + WEGE_JAHRE}`));
     saetze.push(t(`Beim Tempo der letzten ${JAHRE_FUER_TEMPO} Jahre wäre der Strom aus Kohle, Gas und Öl rechnerisch ${oder(jahr)} ersetzt, bei doppeltem Tempo ${oder(doppelt)}.`, `At the pace of the last ${JAHRE_FUER_TEMPO} years, electricity from coal, gas and oil would be replaced on paper ${oder(jahr)}, at twice the pace ${oder(doppelt)}.`));
   }
+  const hilfe = el("div", { id: "druckhilfe", class: "druckaus", "aria-live": "polite" });
   const fehlend = KACHELN.filter((id) => !r[id]?.length).map((id) => kName(kennzahl(id)));
   fuelle(ziel, el("div", { class: "landkopf" }, el("div", {}, el("h1", { text: `${t("Lagebild", "Briefing")}: ${landName(iso)}` }), el("p", { class: "vorspann", text: t("Das Wichtigste für Entscheidungen auf einen Blick: Stand, größte Quellen, Möglichkeiten.", "The essentials for decision-making at a glance: status, largest sources, options.") })),
-    el("div", { class: "druckaus" }, auswahl(t("Land wählen", "Choose country"), laenderSortiert().filter((i) => !istAggregat(i)).map((i) => [i, landName(i)]), iso, (i) => { location.hash = `#/lage/${i}`; }, "lageland"), el("button", { type: "button", class: "haupt", text: t("Drucken oder als PDF sichern", "Print or save as PDF"), onclick: () => window.print() }))),
+    el("div", { class: "druckaus" }, auswahl(t("Land wählen", "Choose country"), laenderSortiert().filter((i) => !istAggregat(i)).map((i) => [i, landName(i)]), iso, (i) => { location.hash = `#/lage/${i}`; }, "lageland"), el("button", { type: "button", class: "haupt", id: "drucken", text: t("Drucken oder als PDF sichern", "Print or save as PDF"), onclick: () => { zeigeDruckhilfe(hilfe); window.print(); } }))),
+    hilfe,
     el("section", { class: "karteikarte", id: "lage-kurz" }, el("h2", { text: t("1. Wo steht das Land?", "1. Where does the country stand?") }), saetze.map((s) => el("p", { text: s })), el("div", { class: "kartenfuss" }, el("span", { text: `${t("Quellen", "Sources")}: Ember, Global Carbon Budget` }), quellenknopf(() => zeigeQuelle(t("Lagebild", "Briefing"), null, ["ember", "gcb"], anteil?.[0])))),
     el("div", { class: "kacheln" }, KACHELN.map((id) => kachel(kennzahl(id), r[id]))),
     land.mix?.jahre.length ? hundertKarte(land.mix) : null,
