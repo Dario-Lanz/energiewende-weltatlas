@@ -105,6 +105,9 @@ function datumText(iso) {
   return new Intl.DateTimeFormat(EWA.sprache, { dateStyle: "medium", timeZone: "UTC" }).format(new Date(`${iso}T00:00:00Z`));
 }
 
+// Der Urheber gilt für Gestaltung und Programm. Die Daten gehören den jeweiligen Quellen.
+const URHEBER = "© 2026 Dario Lanz";
+const urheberText = () => `${URHEBER}. ${t("Die Daten stammen von den genannten Quellen und stehen unter deren Lizenzen.", "The data come from the sources named and are subject to their licences.")}`;
 const externerLink = (url, text) => el("a", { href: url, rel: "noopener", target: "_blank", text });
 const quellenknopf = (beiKlick) => el("button", { type: "button", text: t("Quelle und Lizenz", "Source and licence"), onclick: beiKlick });
 

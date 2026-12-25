@@ -24,3 +24,6 @@ Die Seite besteht aus `index.html` und dem Ordner `daten/`. Es gibt nichts zu in
 Alle Quellen mit Lizenz stehen in der Seite unter „Quellen“, alle Länderwerte in `daten/energiewende-weltatlas.csv`, die Lizenzen dazu in `daten/QUELLEN.txt`. Die eigene Aufbereitung steht unter CC BY 4.0, soweit die jeweilige Quelle es erlaubt. Für den Programmcode ist noch keine freie Lizenz vergeben.
 
 Dieses Repository wird aus einer Datenpipeline erzeugt. Änderungen von Hand gehen beim nächsten Bau verloren.
+
+## Urheber
+© 2026 Dario Lanz. Das gilt für Gestaltung und Programm. Die Daten stammen von den genannten Quellen und stehen unter deren Lizenzen.
