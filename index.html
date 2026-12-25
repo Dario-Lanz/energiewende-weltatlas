@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'">
+<meta name="description" content="Stand der Energiewende für jedes Land und die ganze Welt: Strommix, Ausbau, CO₂ und Ziele, mit Quelle zu jeder Zahl.">
+<title>Energiewende-Weltatlas</title>
+<link rel="icon" href="symbol.svg" type="image/svg+xml">
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<a class="sprung" href="#inhalt" id="sprung">Zum Inhalt</a>
+<header class="kopf">
+  <a class="marke" href="#/DEU"><img src="symbol.svg" alt="" width="28" height="28">Energiewende-Weltatlas</a>
+  <nav id="navigation" aria-label="Hauptnavigation"></nav>
+  <div class="schalter">
+    <button type="button" id="sprache"></button>
+    <button type="button" id="farbschema"></button>
+  </div>
+</header>
+<main id="inhalt" tabindex="-1"><p class="laden">Daten werden geladen …</p></main>
+<footer id="fuss"></footer>
+<dialog id="quellenfenster" aria-labelledby="quellentitel"></dialog>
+<div id="hinweis" role="status" hidden></div>
+<noscript>Der Weltatlas braucht JavaScript, um die Diagramme zu zeichnen. Die Daten liegen als CSV unter daten/energiewende-weltatlas.csv.</noscript>
+<script src="grundlagen.js"></script>
+<script src="diagramme.js"></script>
+<script src="karte.js"></script>
+<script src="land.js"></script>
+<script src="ansichten.js"></script>
+<script src="start.js"></script>
+</body>
+</html>

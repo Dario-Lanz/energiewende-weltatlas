@@ -1,0 +1,96 @@
+// Weltkarte in flächentreuer Equal-Earth-Projektion mit wählbarer Kennzahl und Jahresregler.
+"use strict";
+const KARTE = { b: 1000, h: 490, stufen: 6, kleinPx: 7 };
+
+function projiziere([laenge, breite]) {
+  const m = Math.sqrt(3) / 2, l = (laenge * Math.PI) / 180, p = Math.asin(m * Math.sin((breite * Math.PI) / 180));
+  const p2 = p * p, p6 = p2 ** 3;
+  const x = (l * Math.cos(p)) / (m * (1.340264 + 3 * -0.081106 * p2 + p6 * (7 * 0.000893 + 9 * 0.003796 * p2)));
+  const y = p * (1.340264 - 0.081106 * p2 + p6 * (0.000893 + 0.003796 * p2));
+  return [KARTE.b / 2 + x * 182, KARTE.h / 2 + 12 - y * 182];
+}
+
+// Klassengrenzen: feste Schritte bei Prozentwerten, sonst Quantile des letzten Jahres mit gerundeten Grenzen.
+function klassengrenzen(k, jahre) {
+  if (k.einheit === "%") return [10, 25, 50, 75, 90];
+  const letztes = jahre[Object.keys(jahre).at(-1)];
+  const werte = Object.entries(letztes).filter(([i]) => !istAggregat(i)).map(([, v]) => v).sort((a, b) => a - b);
+  const runde = (v) => (v === 0 ? 0 : Number(v.toPrecision(v >= 100 ? 2 : 1)));
+  return [...new Set([1, 2, 3, 4, 5].map((q) => runde(werte[Math.floor((q / KARTE.stufen) * werte.length)])))];
+}
+
+const klasse = (wert, grenzen) => grenzen.filter((g) => wert >= g).length;
+
+async function ansichtKarte(ziel, id = "ee_anteil", jahrText) {
+  const k = kennzahl(id) ?? EWA.index.kennzahlen[0];
+  const [geo, jahre] = await Promise.all([hole("geo.json"), hole(`karte/${k.id}.json`)]);
+  const liste = Object.keys(jahre).map(Number);
+  // Startjahr ist das jüngste Jahr, in dem fast alle Länder gemeldet haben.
+  const meiste = Math.max(...liste.map((j) => Object.keys(jahre[j]).length));
+  const voll = liste.filter((j) => Object.keys(jahre[j]).length >= meiste * 0.9).at(-1);
+  let jahr = liste.includes(Number(jahrText)) ? Number(jahrText) : voll;
+  const grenzen = klassengrenzen(k, jahre);
+  const flaechen = new Map();
+  const svg = el("svg", { viewBox: `0 0 ${KARTE.b} ${KARTE.h}`, class: "weltkarte", role: "group", "aria-label": `${t("Weltkarte", "World map")}: ${kName(k)}` },
+    el("defs", {}, el("pattern", { id: "leer", width: 6, height: 6, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" }, el("rect", { width: 6, height: 6, class: "leergrund" }), el("line", { x1: 0, y1: 0, x2: 0, y2: 6, class: "leerstrich" }))));
+  for (const f of geo.formen) flaechen.set(f.i, zeichneLand(svg, f, () => jahre[jahr][f.i], k, () => jahr));
+  const rahmen = el("div", { class: "kartenrahmen" }, svg);
+  const titel = el("output", { class: "jahr", for: "jahr" });
+  const zaehler = el("span", { class: "notiz" });
+  const male = () => {
+    titel.textContent = jahr;
+    let mitDaten = 0;
+    for (const [iso, knoten] of flaechen) {
+      const wert = jahre[jahr][iso];
+      if (wert !== undefined) mitDaten += 1;
+      for (const n of knoten) n.style.fill = wert === undefined ? "url(#leer)" : `var(--stufe-${klasse(wert, grenzen)})`;
+    }
+    const welt = jahre[jahr].WLD;
+    zaehler.textContent = `${t("Länder mit Daten", "Countries with data")}: ${mitDaten}. ${welt === undefined ? "" : `${t("Welt", "World")}: ${wertText(welt, k)}`}`;
+  };
+  const regler = el("input", { type: "range", id: "jahr", min: liste[0], max: liste.at(-1), step: 1, value: jahr, "aria-label": t("Jahr", "Year"),
+    oninput: (e) => { jahr = Number(e.target.value); male(); }, onchange: () => history.replaceState(null, "", `#/karte/${k.id}/${jahr}`) });
+  ziel.replaceChildren(
+    el("h1", { text: t("Weltkarte", "World map") }), el("p", { class: "vorspann", text: k[`info_${EWA.sprache}`] }),
+    el("div", { class: "steuerleiste" }, gruppierteKennzahlen(k.id, (neu) => { location.hash = `#/karte/${neu}`; }), el("div", { class: "regler" }, titel, regler)),
+    el("section", { class: "karteikarte" }, rahmen, el("p", { class: "notiz wischhinweis", text: t("Karte seitlich wischen.", "Swipe the map sideways.") }), kartenlegende(grenzen, k), zaehler,
+      el("div", { class: "kartenfuss" }, el("span", { text: `${t("Quelle", "Source")}: ${EWA.index.quellen[k.quelle].name}` }),
+        el("a", { href: `#/rangliste/${k.id}`, text: t("Als Rangliste", "As ranking") }),
+        el("button", { type: "button", text: t("Quelle und Lizenz", "Source and licence"), onclick: () => zeigeQuelle(kName(k), k[`info_${EWA.sprache}`], [k.quelle, k.quelle2].filter(Boolean), jahr) }))),
+    el("p", { class: "notiz", text: t("Grenzen nach Natural Earth. Die Darstellung ist keine Aussage zu strittigen Grenzen.", "Borders from Natural Earth. The depiction makes no statement on disputed borders.") }));
+  male();
+  // Auf schmalen Bildschirmen beginnt der Ausschnitt in der Kartenmitte bei Europa und Afrika.
+  requestAnimationFrame(() => { rahmen.scrollLeft = (rahmen.scrollWidth - rahmen.clientWidth) / 2; });
+}
+
+function zeichneLand(svg, form, wert, k, jahr) {
+  const punkte = form.r.map((ring) => ring.map(projiziere));
+  const alle = punkte.flat();
+  const bekannt = Boolean(EWA.index.laender[form.i]);
+  const knoten = [el("path", { d: punkte.map((r) => `M${r.map((p) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join("L")}Z`).join(""), class: "land" })];
+  const spanne = alle.length ? Math.max(Math.max(...alle.map((p) => p[0])) - Math.min(...alle.map((p) => p[0])), Math.max(...alle.map((p) => p[1])) - Math.min(...alle.map((p) => p[1]))) : 0;
+  if (spanne < KARTE.kleinPx && bekannt) {
+    const [cx, cy] = projiziere(form.m);
+    knoten.push(el("circle", { cx, cy, r: 3.5, class: "land klein" }));
+  }
+  const gruppe = el("g", bekannt ? { tabindex: "0", role: "link", "data-iso": form.i, "aria-label": landName(form.i) } : {}, knoten);
+  const hinweis = (ort) => { const v = wert(); zeigeHinweis(ort, bekannt ? landName(form.i) : t("Gebiet ohne eigene Daten", "Area without separate data"), [{ name: `${kName(k)}, ${jahr()}`, wert: v === undefined ? t("keine Daten", "no data") : wertText(v, k) }]); };
+  gruppe.addEventListener("pointermove", (e) => hinweis({ x: e.clientX, y: e.clientY }));
+  gruppe.addEventListener("pointerleave", versteckeHinweis);
+  if (bekannt) {
+    const oeffne = () => { versteckeHinweis(); location.hash = `#/${form.i}`; };
+    gruppe.addEventListener("click", oeffne);
+    gruppe.addEventListener("keydown", (e) => { if (e.key === "Enter") oeffne(); });
+    gruppe.addEventListener("focus", () => { const r = gruppe.getBoundingClientRect(); if (gruppe.matches(":focus-visible")) hinweis({ x: r.right, y: r.top }); });
+    gruppe.addEventListener("blur", versteckeHinweis);
+  }
+  svg.append(gruppe);
+  return knoten;
+}
+
+function kartenlegende(grenzen, k) {
+  const g = (v) => zahl(v, v % 1 ? Math.min(3, String(v).split(".")[1]?.length ?? 0) : 0);
+  const namen = [`< ${g(grenzen[0])}`, ...grenzen.slice(1).map((v, i) => `${g(grenzen[i])}–${g(v)}`), `≥ ${g(grenzen.at(-1))}`];
+  return el("ul", { class: "legende stufen" }, namen.map((n, i) => el("li", {}, el("i", { stil: { background: `var(--stufe-${i})` } }), n)),
+    el("li", {}, el("i", { class: "leer" }), t("keine Daten", "no data")), el("li", { text: `(${einheit(k)})` }));
+}
