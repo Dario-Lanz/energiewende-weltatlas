@@ -51,11 +51,24 @@ function laenderSortiert() {
 }
 
 // Lädt eine Datendatei einmal; die Einzeldatei für das Tablet bringt alle Daten eingebettet mit.
+const WARTEZEIT_MS = 4000, AUFGEBEN_MS = 20000;
+const pause = (ms) => new Promise((weiter) => { setTimeout(weiter, ms); });
+
+// Kommt auf eine Anfrage lange nichts zurück, geht eine zweite hinaus. Die schnellere Antwort zählt.
+async function frage(adresse) {
+  // „no-cache“ fragt nach, ob sich die Datei geändert hat, und lädt sie nur dann neu.
+  const erste = fetch(adresse, { cache: "no-cache" });
+  const antwort = await Promise.race([erste, pause(WARTEZEIT_MS)]);
+  if (antwort) return antwort;
+  // „no-store“, weil der Browser sonst auf die erste Anfrage zur selben Datei wartet.
+  const zweite = fetch(adresse, { cache: "no-store" }).then((a) => { if (!a.ok) throw new Error(`HTTP ${a.status}`); return a; });
+  return Promise.race([Promise.any([erste, zweite]), pause(AUFGEBEN_MS).then(() => { throw new Error("Keine Antwort"); })]);
+}
+
 function hole(pfad) {
   if (window.EINGEBETTET) return Promise.resolve(window.EINGEBETTET[pfad]);
   if (!EWA.speicher.has(pfad)) {
-    // „no-cache“ fragt nach, ob sich die Datei geändert hat, und lädt sie nur dann neu.
-    const abruf = fetch(`daten/${pfad}`, { cache: "no-cache" }).then((a) => {
+    const abruf = frage(`daten/${pfad}`).then((a) => {
       if (!a.ok) throw new Error(`${pfad}: HTTP ${a.status}`);
       return a.json();
     });

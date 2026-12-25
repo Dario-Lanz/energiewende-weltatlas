@@ -60,7 +60,13 @@ Lizenz: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/deed.de
 Quellenangabe: Climate TRACE, CC BY 4.0, Auswahl und eigene Aufbereitung
 Abgerufen: 2026-12-25
 
-Ausbau- und Klimaziele: EEG 2023 §§ 1 und 4, WindSeeG § 1, KSG § 3
+EEG 2027: Gesetz vom 21. Dezember 2026, Bundesgesetzblatt 2026 I Nr. 426
+Adresse: https://www.recht.bund.de/eli/bund/bgbl-1/2026/426
+Lizenz: Amtliches Werk, gemeinfrei nach § 5 UrhG, https://www.gesetze-im-internet.de/urhg/__5.html
+Quellenangabe: Bundesgesetzblatt 2026 I Nr. 426
+Abgerufen: 2026-12-25
+
+Ausbau- und Klimaziele: EEG §§ 1 und 4, WindSeeG § 1, KSG § 3
 Adresse: https://www.gesetze-im-internet.de/eeg_2014/__4.html
 Lizenz: Amtliches Werk, gemeinfrei nach § 5 UrhG, https://www.gesetze-im-internet.de/urhg/__5.html
 Quellenangabe: Bundesrecht, gesetze-im-internet.de
@@ -82,6 +88,12 @@ Crossref, Verzeichnis wissenschaftlicher Veröffentlichungen
 Adresse: https://www.crossref.org/
 Lizenz: Metadaten frei verwendbar laut Anbieter, https://www.crossref.org/documentation/retrieve-metadata/rest-api/
 Quellenangabe: Crossref
+Abgerufen: 2026-12-25
+
+DataCite, Verzeichnis von Berichten und Forschungsdaten
+Adresse: https://datacite.org/
+Lizenz: Einzelne Einträge dürfen laut Anbieter übernommen werden, https://datacite.org/terms-and-conditions/
+Quellenangabe: DataCite
 Abgerufen: 2026-12-25
 
 World Resources Institute, Global Power Plant Database 1.3.0
@@ -154,4 +166,70 @@ Fraunhofer ISE, Messprojekt Wärmepumpen im Bestand
 Adresse: https://www.ise.fraunhofer.de/de/presse-und-medien/presseinformationen/2025/waermepumpen-heizen-auch-im-altbau-klimafreundlich-forschungsprojekt-des-fraunhofer-ise-abgeschlossen.html
 Lizenz: Alle Rechte vorbehalten, hier nur einzelne Messwerte als Fakt genannt, https://www.ise.fraunhofer.de/de/impressum.html
 Quellenangabe: Fraunhofer ISE (2025)
+Abgerufen: 2026-12-25
+
+Umweltbundesamt, Windenergie an Land
+Adresse: https://www.umweltbundesamt.de/themen/klima-energie/erneuerbare-energien/windenergie-an-land
+Lizenz: Einzelne Fakten mit Quellenangabe, Texte und Bilder nicht übernommen, https://www.umweltbundesamt.de/datenschutz-haftung-urheberrecht
+Quellenangabe: Umweltbundesamt (2026)
+Abgerufen: 2026-12-25
+
+Umweltbundesamt, Versuch zu Infraschall
+Adresse: https://www.umweltbundesamt.de/presse/pressemitteilungen/infraschall-um-unter-der-wahrnehmungsschwelle
+Lizenz: Einzelne Fakten mit Quellenangabe, Texte und Bilder nicht übernommen, https://www.umweltbundesamt.de/datenschutz-haftung-urheberrecht
+Quellenangabe: Umweltbundesamt (2020)
+Abgerufen: 2026-12-25
+
+Umweltbundesamt, Verwertung von Rotorblättern
+Adresse: https://www.umweltbundesamt.de/presse/pressemitteilungen/rotorblattverwertung-von-a-bis-z
+Lizenz: Einzelne Fakten mit Quellenangabe, Texte und Bilder nicht übernommen, https://www.umweltbundesamt.de/datenschutz-haftung-urheberrecht
+Quellenangabe: Umweltbundesamt (2022)
+Abgerufen: 2026-12-25
+
+Bund-Länder-Kooperationsausschuss, Bericht 2026
+Adresse: https://www.bundeswirtschaftsministerium.de/Redaktion/DE/Downloads/E/EEG-Kooperationsausschuss/2026/bericht-bund-laender-kooperationsausschuss-2026.pdf?__blob=publicationFile&v=2
+Lizenz: Keine offene Lizenz genannt, hier nur einzelne Werte als Fakt, https://www.bundeswirtschaftsministerium.de/Redaktion/DE/Downloads/E/EEG-Kooperationsausschuss/2026/bericht-bund-laender-kooperationsausschuss-2026.pdf?__blob=publicationFile&v=2
+Quellenangabe: Bund-Länder-Kooperationsausschuss (2026), Flächenauswertung: Umweltbundesamt
+Abgerufen: 2026-12-25
+
+Deutscher Wetterdienst, Klima-Pressekonferenz 2018
+Adresse: https://www.dwd.de/DE/presse/pressemitteilungen/DE/2018/20180306_pressemitteilung_klima_pk_news.html
+Lizenz: CC BY 4.0, https://www.dwd.de/DE/service/rechtliche_hinweise/rechtliche_hinweise_node.html
+Quellenangabe: Deutscher Wetterdienst (2018), CC BY 4.0
+Abgerufen: 2026-12-25
+
+Kittel und Schill (DIW Berlin), Dunkelflauten in Europa
+Adresse: https://arxiv.org/html/2410.00244v4
+Lizenz: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+Quellenangabe: Kittel und Schill (Fassung 4 vom Januar 2026), CC BY 4.0
+Abgerufen: 2026-12-25
+
+Bundesnetzagentur, Versorgungsunterbrechungen Strom 2024
+Adresse: https://www.bundesnetzagentur.de/1075952
+Lizenz: CC BY-ND 4.0, einzelne Werte unverändert genannt, https://www.bundesnetzagentur.de/DE/Service/Impressum/start.html
+Quellenangabe: Bundesnetzagentur (2025)
+Abgerufen: 2026-12-25
+
+Fraunhofer ISE, Stromgestehungskosten erneuerbare Energien 2024
+Adresse: https://www.ise.fraunhofer.de/de/veroeffentlichungen/studien/studie-stromgestehungskosten-erneuerbare-energien.html
+Lizenz: Alle Rechte vorbehalten, hier nur einzelne Werte als Fakt genannt, https://www.ise.fraunhofer.de/de/impressum.html
+Quellenangabe: Fraunhofer ISE (2024)
+Abgerufen: 2026-12-25
+
+Fraunhofer ISE, Aktuelle Fakten zur Photovoltaik in Deutschland
+Adresse: https://www.ise.fraunhofer.de/de/veroeffentlichungen/studien/aktuelle-fakten-zur-photovoltaik-in-deutschland.html
+Lizenz: Alle Rechte vorbehalten, hier nur einzelne Werte als Fakt genannt, https://www.ise.fraunhofer.de/de/impressum.html
+Quellenangabe: Fraunhofer ISE (Fassung vom 09.12.2026)
+Abgerufen: 2026-12-25
+
+Schweizerischer Nationalfonds, Rotmilane und Windräder
+Adresse: https://www.snf.ch/en/QQh77JpQ7sFHSFfy/news/how-often-red-kites-fly-into-wind-turbines
+Lizenz: Keine offene Lizenz genannt, hier nur einzelne Werte als Fakt, https://www.snf.ch/en/QQh77JpQ7sFHSFfy/news/how-often-red-kites-fly-into-wind-turbines
+Quellenangabe: Schweizerischer Nationalfonds (2025)
+Abgerufen: 2026-12-25
+
+Umweltbundesamt, Tieffrequente Geräusche
+Adresse: https://www.umweltbundesamt.de/themen/laerm/laermwirkungen/tieffrequente-geraeusche
+Lizenz: Einzelne Fakten mit Quellenangabe, Texte und Bilder nicht übernommen, https://www.umweltbundesamt.de/datenschutz-haftung-urheberrecht
+Quellenangabe: Umweltbundesamt (2024)
 Abgerufen: 2026-12-25

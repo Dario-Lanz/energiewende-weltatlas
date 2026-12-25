@@ -22,6 +22,7 @@ const schrittkarte = (nummer, symbol, frage, text, ziel, knopf) => el("li", { cl
 function hilfeListe(iso) {
   const lage = istAggregat(iso) ? "DEU" : iso;
   return [
+    ["#/fragen", t("kurze Antworten auf häufige Fragen lesen", "read short answers to common questions")],
     ["#/karte", t("alle Länder auf einer Karte sehen", "see all countries on a map")],
     ["#/kraftwerke", t("sehen, wo Kraftwerke stehen", "see where power plants are")],
     ["#/handel", t("sehen, welches Land Strom einkauft und welches verkauft", "see which countries buy electricity and which sell it")],
@@ -29,7 +30,7 @@ function hilfeListe(iso) {
     [`#/rechner/${iso}`, t("ausrechnen, was Wind und Sonne ersetzen können", "work out what wind and sun can replace")],
     ["#/erde", t("wissen, wie es der Erde geht", "know how the Earth is doing")],
     [`#/lage/${lage}`, t(`einen Überblick für Politik und Verwaltung ausdrucken (${landName(lage)})`, `print an overview for policymakers (${landName(lage)})`)],
-    [`#/studien/${iso}`, t("neue Studien finden", "find new studies")],
+    [`#/studien/${iso}`, t("Berichte, Analysen und Studien zu einem Land finden", "find reports, analyses and studies on a country")],
     ["#/daten", t("prüfen, woher die Zahlen kommen", "check where the numbers come from")],
   ];
 }

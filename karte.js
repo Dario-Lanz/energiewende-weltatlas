@@ -32,6 +32,7 @@ async function ansichtKarte(ziel, id = "ee_anteil", jahrText) {
     el("defs", {}, el("pattern", { id: "leer", width: 6, height: 6, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" }, el("rect", { width: 6, height: 6, class: "leergrund" }), el("line", { x1: 0, y1: 0, x2: 0, y2: 6, class: "leerstrich" }))));
   for (const f of geo.formen) flaechen.set(f.i, zeichneLand(svg, f, () => jahre[jahr][f.i], k, () => jahr));
   const rahmen = el("div", { class: "kartenrahmen" }, svg);
+  const zoom = zoombar(rahmen, svg);
   const titel = el("output", { class: "jahr", for: "jahr" });
   const zaehler = el("span", { class: "notiz" });
   const male = () => {
@@ -50,14 +51,12 @@ async function ansichtKarte(ziel, id = "ee_anteil", jahrText) {
   fuelle(ziel, 
     el("h1", { text: t("Weltkarte", "World map") }), kartenwahl("laender"), el("p", { class: "vorspann", text: kInfo(k) }),
     el("div", { class: "steuerleiste" }, gruppierteKennzahlen(k.id, (neu) => { location.hash = `#/karte/${neu}`; }), el("div", { class: "regler" }, titel, regler)),
-    el("section", { class: "karteikarte" }, rahmen, el("p", { class: "notiz wischhinweis", text: t("Karte seitlich wischen.", "Swipe the map sideways.") }), kartenlegende(grenzen, k), zaehler,
+    el("section", { class: "karteikarte" }, zoom.leiste, rahmen, zoom.hinweis, kartenlegende(grenzen, k), zaehler,
       el("div", { class: "kartenfuss" }, el("span", { text: `${t("Quelle", "Source")}: ${quellenVon(k).map((q) => EWA.index.quellen[q].name).join(", ")}` }),
         el("a", { href: `#/rangliste/${k.id}`, text: t("Als Rangliste", "As ranking") }),
         quellenknopf(() => zeigeQuelle(kName(k), kInfo(k), quellenVon(k), jahr)))),
     el("p", { class: "notiz", text: t("Grenzen nach Natural Earth. Die Darstellung ist keine Aussage zu strittigen Grenzen.", "Borders from Natural Earth. The depiction makes no statement on disputed borders.") }));
   male();
-  // Auf schmalen Bildschirmen beginnt der Ausschnitt in der Kartenmitte bei Europa und Afrika.
-  requestAnimationFrame(() => { rahmen.scrollLeft = (rahmen.scrollWidth - rahmen.clientWidth) / 2; });
 }
 
 function zeichneLand(svg, form, wert, k, jahr) {

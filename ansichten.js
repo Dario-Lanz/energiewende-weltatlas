@@ -109,7 +109,7 @@ async function ansichtDaten(ziel) {
     [t("SMARD, Netzengpässe 2025", "SMARD, grid congestion 2025"), "https://www.smard.de/page/en/topic-article/5892/220534/volume-of-measures-stable-in-the-year-as-a-whole"],
   ];
   fuelle(ziel, el("h1", { text: t("Daten, Quellen und Lizenzen", "Data, sources and licences") }),
-    el("p", { class: "vorspann", text: t(`Jede Zahl stammt aus einer Quelle, die Darstellung und Weitergabe erlaubt. Abgerufen am ${datumText(EWA.index.abruf)}.`, `Every figure comes from a source that permits display and redistribution. Retrieved on ${datumText(EWA.index.abruf)}.`) }),
+    el("p", { class: "vorspann", text: t(`Die Länderdaten stammen aus Quellen, die Darstellung und Weitergabe erlauben. Aus einigen weiteren Veröffentlichungen sind nur einzelne Werte genannt, das steht jeweils bei der Lizenz. Abgerufen am ${datumText(EWA.index.abruf)}.`, `The country data come from sources that permit display and redistribution. From some other publications only individual values are quoted, as noted under the licence. Retrieved on ${datumText(EWA.index.abruf)}.`) }),
     eingebettet ? null : el("p", {}, el("a", { class: "haupt", href: "daten/energiewende-weltatlas.csv", download: true, text: t("Alle Länderdaten als CSV laden", "Download all country data as CSV") }), " ", el("a", { href: "daten/QUELLEN.txt", text: t("Quellen und Lizenzen zur CSV", "Sources and licences for the CSV") })),
     el("div", { class: "raster" }, Object.entries(EWA.index.quellen).map(([id, q]) => el("section", { class: "karteikarte" }, el("h3", { text: q.name }), quellenAngaben(id)))),
     el("h2", { text: t("Kennzahlen", "Indicators") }),

@@ -70,5 +70,7 @@ async function ansichtWege(ziel, isoText = "WLD") {
     auswahl(t("Land wählen", "Choose country"), laenderSortiert().map((i) => [i, landName(i)]), iso, (i) => { location.hash = `#/wege/${i}`; }, "wegeland")),
     inhalt, iso === "DEU" ? szenarienDeutschland(w) : null,
     el("h2", { text: t("Was die Welt laut Studien schaffen müsste und könnte", "What studies say the world would need to and could do") }), hebelKarten(w.hebel),
+    el("p", {}, el("a", { class: "haupt", href: "#/fragen", text: t("Häufige Fragen: Flaute, Kosten, Vögel und mehr", "Common questions: lulls, costs, birds and more") })),
+    berichteKarte(iso),
     el("p", {}, el("a", { class: "haupt", href: "#/ich", text: t("Was kann ich selbst tun?", "What can I do myself?") })));
 }

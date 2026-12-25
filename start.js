@@ -1,15 +1,16 @@
 // Startet die Seite: Navigation, Direktlinks, Sprache und Farbschema.
 "use strict";
-const ANSICHTEN = { start: ansichtStart, karte: ansichtKarte, erde: ansichtErde, vergleich: ansichtVergleich, rangliste: ansichtRangliste, daten: ansichtDaten, rechner: ansichtRechner, kraftwerke: ansichtKraftwerke, wege: ansichtWege, ich: ansichtIch, studien: ansichtStudien, lage: ansichtLage, handel: ansichtHandel, mehr: ansichtMehr };
-const WEITERE = new Set(["erde", "lage", "studien", "vergleich", "rangliste", "daten"]);
+const ANSICHTEN = { start: ansichtStart, karte: ansichtKarte, erde: ansichtErde, vergleich: ansichtVergleich, rangliste: ansichtRangliste, daten: ansichtDaten, rechner: ansichtRechner, kraftwerke: ansichtKraftwerke, wege: ansichtWege, ich: ansichtIch, studien: ansichtStudien, fragen: ansichtFragen, lage: ansichtLage, handel: ansichtHandel, mehr: ansichtMehr };
+const WEITERE = new Set(["erde", "fragen", "lage", "studien", "vergleich", "rangliste", "daten"]);
 let laufendeAnsicht = 0;
 
 // Übersicht der übrigen Ansichten, damit das Menü kurz bleibt.
 function ansichtMehr(ziel) {
-  const kacheln = [["handel", "blitz", t("Stromhandel", "Electricity trade"), t("Welches Land Strom einkauft, welches verkauft, und wer Deutschland beliefert.", "Which country buys electricity, which sells it, and who supplies Germany.")],
+  const kacheln = [["fragen", "mensch", t("Häufige Fragen", "Common questions"), t("Vögel, Flaute, Kosten, Stromausfall: kurze Antworten mit Quelle.", "Birds, lulls, costs, power cuts: short answers with sources.")],
+    ["handel", "blitz", t("Stromhandel", "Electricity trade"), t("Welches Land Strom einkauft, welches verkauft, und wer Deutschland beliefert.", "Which country buys electricity, which sells it, and who supplies Germany.")],
     ["erde", "wolke", t("Erde", "Earth"), t("CO₂ in der Luft, Erwärmung und Strom weltweit.", "CO₂ in the air, warming and electricity worldwide.")],
     ["lage", "fabrik", t("Für Regierungen", "For governments"), t("Lagebild je Land zum Ausdrucken: Stand, größte Quellen, Möglichkeiten.", "Printable briefing per country: status, largest sources, options.")],
-    ["studien", "mensch", t("Studien", "Studies"), t("Neue Forschung zu jedem Land, ältere im Archiv.", "New research on every country, older work in the archive.")],
+    ["studien", "einkauf", t("Berichte und Studien", "Reports and studies"), t("Amtliche Berichte, Analysen, Länderprofile und neue Forschung zu jedem Land.", "Official reports, analyses, country profiles and new research on every country.")],
     ["vergleich", "haus", t("Vergleich", "Compare"), t("Bis zu fünf Länder nebeneinander.", "Up to five countries side by side.")],
     ["rangliste", "windrad", t("Rangliste", "Ranking"), t("Alle Länder nach einer Kennzahl geordnet.", "All countries sorted by one indicator.")],
     ["daten", "blitz", t("Quellen", "Sources"), t("Woher jede Zahl stammt, mit Lizenz und Download.", "Where every number comes from, with licence and download.")]];
@@ -68,7 +69,7 @@ async function zeige(fokus) {
   if (nummer !== laufendeAnsicht) return;
   fuelle(ziel, flaeche);
   document.title = `${flaeche.querySelector("h1")?.textContent ?? ""} | Energiewende-Weltatlas`;
-  const abschnitt = !Object.hasOwn(ANSICHTEN, erster) && rest[0] ? document.getElementById(rest[0]) : null;
+  const abschnitt = rest[0] && (erster === "fragen" ? document.getElementById(`frage-${rest[0]}`) : Object.hasOwn(ANSICHTEN, erster) ? null : document.getElementById(rest[0]));
   if (fokus) ziel.focus({ preventScroll: true });
   requestAnimationFrame(() => requestAnimationFrame(() => (abschnitt ? abschnitt.scrollIntoView() : window.scrollTo(0, 0))));
 }

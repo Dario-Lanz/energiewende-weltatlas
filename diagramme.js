@@ -25,7 +25,15 @@ function zeigeHinweis(ereignis, titel, zeilen) {
   kasten.style.top = `${Math.max(8, ereignis.y - hoehe - 14 < 8 ? ereignis.y + 18 : ereignis.y - hoehe - 14)}px`;
 }
 
-const versteckeHinweis = () => { document.getElementById("hinweis").hidden = true; };
+function versteckeHinweis() {
+  document.getElementById("hinweis").hidden = true;
+  document.querySelectorAll('.faden[visibility="visible"]').forEach((f) => f.setAttribute("visibility", "hidden"));
+}
+
+// Auf dem Handy meldet der Browser das Verlassen eines Diagramms nicht immer. Steht die Tastatur auf einem Diagramm, bleibt das Fenster, weil der Sprung zum Element selbst scrollt.
+window.addEventListener("scroll", () => { const e = document.activeElement; if (!(e?.closest("svg") && e.matches(":focus-visible"))) versteckeHinweis(); }, { capture: true, passive: true });
+window.addEventListener("wheel", versteckeHinweis, { passive: true });
+window.addEventListener("pointerdown", versteckeHinweis, { capture: true });
 
 /* art: "linie" | "stapel" | "saeulen". x: Liste der Beschriftungen, reihen: [{name, farbe, werte}] gleicher Länge. */
 function diagramm(flaeche, { art, x, reihen, einheit: e, stellen = 1, hoehe = 300, xText = String, markenlinie, yMax }) {
@@ -114,11 +122,10 @@ function ablesehilfe(svg, { x, reihen, px, rand, h, breite, xText, e, stellen, s
     for (let i = 1; i < x.length; i += 1) if (Math.abs(px(i) - ort) < Math.abs(px(naechste) - ort)) naechste = i;
     zeige(naechste, { x: ev.clientX, y: ev.clientY });
   };
-  const weg = () => { faden.setAttribute("visibility", "hidden"); versteckeHinweis(); };
   svg.addEventListener("pointermove", ausZeiger);
   svg.addEventListener("pointerdown", ausZeiger);
-  svg.addEventListener("pointerleave", weg);
-  svg.addEventListener("blur", weg);
+  svg.addEventListener("pointerleave", versteckeHinweis);
+  svg.addEventListener("blur", versteckeHinweis);
   svg.addEventListener("keydown", (ev) => {
     const schritt = { ArrowLeft: -1, ArrowRight: 1 }[ev.key];
     if (!schritt) return;

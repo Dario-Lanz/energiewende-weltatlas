@@ -25,7 +25,7 @@ function handelsWeltkarte(geo, werte, jahr, gewaehlt) {
     el("defs", {}, el("pattern", { id: "leer", width: 6, height: 6, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" }, el("rect", { width: 6, height: 6, class: "leergrund" }), el("line", { x1: 0, y1: 0, x2: 0, y2: 6, class: "leerstrich" }))),
     geo.formen.map((f) => {
       const bekannt = Boolean(EWA.index.laender[f.i]), wert = werte[f.i];
-      const flaeche = el("path", { class: "land", "data-iso": bekannt ? f.i : null, d: f.r.map((ring) => `M${ring.map((o) => projiziere(o).map((n) => n.toFixed(1)).join(" ")).join("L")}Z`).join(""), stil: { fill: handelsFarbe(wert), ...(f.i === gewaehlt ? { stroke: "var(--text)", "stroke-width": "1.6" } : {}) } });
+      const flaeche = el("path", { class: "land", "data-iso": bekannt ? f.i : null, d: f.r.map((ring) => `M${ring.map((o) => projiziere(o).map((n) => n.toFixed(1)).join(" ")).join("L")}Z`).join(""), stil: { fill: handelsFarbe(wert), ...(f.i === gewaehlt ? { stroke: "var(--text)", "stroke-width": "calc(1.6px / var(--zoom, 1))" } : {}) } });
       if (bekannt) {
         const satz = wert === undefined ? keineDaten() : ausgeglichen(wert) ? t("ausgeglichen oder kein Handel", "balanced or no trade") : `${twhText(wert)} ${wert > 0 ? t("eingekauft", "bought") : t("verkauft", "sold")}`;
         flaeche.addEventListener("pointermove", (e) => zeigeHinweis({ x: e.clientX, y: e.clientY }, landName(f.i), [{ name: String(jahr), wert: satz }]));
@@ -82,11 +82,11 @@ async function ansichtHandel(ziel, isoText = "DEU") {
   const sortiert = Object.entries(werte).filter(([, w]) => !ausgeglichen(w)).sort((a, b) => b[1] - a[1]);
   const kaeufer = sortiert.filter(([, w]) => w > 0).slice(0, HANDEL_GROESSTE), verkaeufer = sortiert.filter(([, w]) => w < 0).reverse().slice(0, HANDEL_GROESSTE);
   const laender = laenderSortiert().filter((i) => !istAggregat(i));
-  const rahmen = el("div", { class: "kartenrahmen" }, handelsWeltkarte(geo, werte, jahr, iso));
+  const weltkarte = handelsWeltkarte(geo, werte, jahr, iso), rahmen = el("div", { class: "kartenrahmen" }, weltkarte), zoom = zoombar(rahmen, weltkarte);
   const legendenZeilen = [[EINKAUF, t("kauft unterm Strich ein", "net buyer")], [VERKAUF, t("verkauft unterm Strich", "net seller")], [AUSGEGLICHEN, t(`ausgeglichen oder kein Handel (Unterschied unter ${zahl(HANDEL_NEUTRAL_TWH * 1000, 0)} GWh)`, `balanced or no trade (difference below ${zahl(HANDEL_NEUTRAL_TWH * 1000, 0)} GWh)`)]];
   fuelle(ziel, el("h1", { text: t("Stromhandel", "Electricity trade") }), kartenwahl("handel"),
     el("p", { class: "vorspann", text: t("Welches Land kauft unterm Strich Strom ein, welches verkauft? Gezählt wird, was in einem Jahr eingeführt wurde, minus was ausgeführt wurde.", "Which countries are net buyers of electricity, which are net sellers? It counts what was imported in a year minus what was exported.") }),
-    el("section", { class: "karteikarte" }, el("h2", { text: String(jahr) }), rahmen, el("p", { class: "notiz wischhinweis", text: t("Karte seitlich wischen.", "Swipe the map sideways.") }),
+    el("section", { class: "karteikarte" }, el("h2", { text: String(jahr) }), zoom.leiste, rahmen, zoom.hinweis,
       el("ul", { class: "legende" }, legendenZeilen.map(([f, n]) => el("li", {}, el("i", { stil: { background: f } }), n)), el("li", {}, el("i", { class: "leer" }), keineDaten())),
       el("div", { class: "kartenfuss" }, el("span", { text: `${t("Quelle", "Source")}: Ember` }), quellenknopf(() => zeigeQuelle(t("Stromhandel der Länder", "Electricity trade by country"), t("Ember „Net imports“: Einfuhr minus Ausfuhr von Strom je Jahr.", "Ember “Net imports”: electricity imports minus exports per year."), ["ember", "naturalearth"], jahr)))),
     el("div", { class: "raster" }, groessteKarte("kaeufer", t(`Die ${HANDEL_GROESSTE} größten Käufer`, `The ${HANDEL_GROESSTE} largest buyers`), kaeufer, jahr, EINKAUF), groessteKarte("verkaeufer", t(`Die ${HANDEL_GROESSTE} größten Verkäufer`, `The ${HANDEL_GROESSTE} largest sellers`), verkaeufer, jahr, VERKAUF)),
@@ -95,5 +95,4 @@ async function ansichtHandel(ziel, isoText = "DEU") {
     ...handelsLand(handel.jahre, iso),
     nachbarKarte(handel.deutschland),
     el("p", { class: "notiz", text: t("Grenzen nach Natural Earth. Die Darstellung ist keine Aussage zu strittigen Grenzen.", "Borders from Natural Earth. The depiction makes no statement on disputed borders.") }));
-  requestAnimationFrame(() => { rahmen.scrollLeft = (rahmen.scrollWidth - rahmen.clientWidth) / 2; });
 }
