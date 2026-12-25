@@ -41,7 +41,7 @@ function mixKarte(mix) {
   return kasten;
 }
 
-const leereKarte = (id, titel) => el("section", { class: "karteikarte", id }, el("h3", { text: titel }), el("p", { class: "keinedaten", text: keineDaten() }));
+const leereKarte = (id, titel) => el("section", { class: "karteikarte ohnedaten", id }, el("h3", { text: titel }), el("p", { class: "keinedaten", text: keineDaten() }));
 
 // Verlauf einer oder mehrerer Kennzahlen eines Landes auf gemeinsamer Jahresachse.
 function verlaufKarte({ id, titel, unter, reihen, art = "linie", quellen, notiz, einheit: e, stellen = 1, ab = 2000 }) {
@@ -58,7 +58,9 @@ function rechnerKarte(land) {
   const r = land.rechner, ws = r?.ei_ws ?? EWA.weltWindSolar;
   const traeger = [["kohle", t("Kohlestrom ersetzen", "Replace coal power"), r?.kohle_twh, r?.ei_kohle], ["gas", t("Gasstrom ersetzen", "Replace gas power"), r?.gas_twh, r?.ei_gas]].filter((z) => z[2] > 0 && z[3] > ws);
   if (!traeger.length || !r.strom_mt) return null;
-  const stand = { kohle: traeger[0][0] === "kohle" ? 50 : 0, gas: traeger[0][0] === "gas" ? 50 : 0 };
+  // Vorgewählt ist der Energieträger mit der größeren Strommenge, sonst bewegt sich das Ergebnis kaum.
+  const groesster = traeger.reduce((a, b) => (b[2] > a[2] ? b : a))[0];
+  const stand = { kohle: 0, gas: 0, [groesster]: 50 };
   const ergebnis = el("div", { class: "ergebnis", "aria-live": "polite" });
   const zubau = letzterWert(land.reihen.windsolar_anteil), vorjahr = land.mix ? land.mix.jahre.length - 1 : 0;
   const wachstum = land.mix && vorjahr > 0 ? land.mix.wind[vorjahr] + land.mix.solar[vorjahr] - land.mix.wind[vorjahr - 1] - land.mix.solar[vorjahr - 1] : 0;
@@ -66,10 +68,11 @@ function rechnerKarte(land) {
     const strom = traeger.reduce((s, [q, , twh]) => s + twh * stand[q] / 100, 0);
     const erspart = traeger.reduce((s, [q, , twh, ei]) => s + (twh * stand[q] / 100) * (ei - ws) / 1000, 0);
     const ee = letzterWert(land.reihen.ee_anteil)?.[1] ?? 0;
+    const neu = ee + strom / r.strom_twh * 100, stellen = Math.abs(neu - ee) < 1 ? 1 : 0;
     const zeile = (wert, text) => el("p", {}, el("strong", { text: wert }), el("span", { text }));
     fuelle(ergebnis, 
-      zeile(`${zahl(erspart, erspart < 10 ? 2 : 0)} Mt`, t(`weniger CO₂-Äquivalente im Jahr. Das sind ${zahl(erspart / r.strom_mt * 100, 0)} % der Emissionen der Stromerzeugung.`, `fewer CO₂ equivalents per year. That is ${zahl(erspart / r.strom_mt * 100, 0)}% of power sector emissions.`)),
-      zeile(`${zahl(ee + strom / r.strom_twh * 100, 0)} %`, t(`Erneuerbare am Strom statt ${zahl(ee, 0)} %.`, `renewables in electricity instead of ${zahl(ee, 0)}%.`)),
+      zeile(co2Text(erspart * 1000), t(`weniger CO₂-Äquivalente im Jahr. Das sind ${zahl(erspart / r.strom_mt * 100, 0)} % der Emissionen der Stromerzeugung.`, `fewer CO₂ equivalents per year. That is ${zahl(erspart / r.strom_mt * 100, 0)}% of power sector emissions.`)),
+      zeile(`${zahl(neu, stellen)} %`, t(`Erneuerbare am Strom statt ${zahl(ee, stellen)} %.`, `renewables in electricity instead of ${zahl(ee, stellen)}%.`)),
       zeile(`${zahl(strom, strom < 10 ? 2 : 0)} TWh`, t("zusätzlicher Wind- und Solarstrom wären nötig.", "of additional wind and solar power would be needed.") + (wachstum > 0 && strom > 0 ? t(` Das entspricht dem ${zahl(strom / wachstum, 1)}-Fachen des Zuwachses von ${zubau[0]}.`, ` That equals ${zahl(strom / wachstum, 1)} times the growth in ${zubau[0]}.`) : "")));
   };
   const regler = traeger.map(([q, name]) => {
@@ -94,23 +97,28 @@ async function ansichtLand(ziel, iso, abschnitt) {
   EWA.weltWindSolar = welt.rechner.ei_ws;
   const r = land.reihen, wahl = auswahl(t("Land wählen", "Choose country"), laenderSortiert().map((i) => [i, landName(i)]), iso, (i) => { location.hash = `#/${i}`; }, "landwahl");
   const mitWelt = (id) => [{ name: landName(iso), farbe: "var(--reihe-1)", punkte: r[id] }, iso === "WLD" ? null : { name: t("Welt", "World"), farbe: "var(--reihe-2)", punkte: welt.reihen[id] }].filter(Boolean);
+  const sprung = el("p", { class: "wegweiser sprungzeile" });
   fuelle(ziel, 
     el("div", { class: "landkopf" }, el("div", {}, el("h1", { text: landName(iso) }), el("p", { class: "vorspann", text: kurzfassung(iso, r) }),
-      el("p", { class: "wegweiser" }, el("a", { href: `#/wege/${iso}`, text: t("Lösungswege", "Pathways") }), istAggregat(iso) ? null : el("a", { href: `#/lage/${iso}`, text: t("Lagebild", "Briefing") }), el("a", { href: `#/studien/${iso}`, text: t("Berichte und Studien", "Reports and studies") }))), wahl),
+      el("p", { class: "wegweiser" }, el("a", { href: `#/wege/${iso}`, text: t("Lösungen", "Solutions") }), istAggregat(iso) ? null : el("a", { href: `#/lage/${iso}`, text: t("Lagebild", "Briefing") }), el("a", { href: `#/studien/${iso}`, text: t("Berichte und Studien", "Reports and studies") }))), wahl), sprung,
     el("div", { class: "kacheln" }, KACHELN.map((id) => kachel(kennzahl(id), r[id]))),
     de ? zieleKarte(de) : null,
-    de ? eegKarte(de.eeg) : null,
     el("div", { class: "raster" },
       land.mix?.jahre.length ? mixKarte(land.mix) : leereKarte("strommix", t("Strommix", "Electricity mix")),
-      verlaufKarte({ id: "zubau", titel: t("Zubau Wind und Solar", "Wind and solar additions"), unter: t("Veränderung der installierten Leistung je Jahr", "Annual change in installed capacity"), art: "saeulen", einheit: "GW", stellen: 2, quellen: ["ember"], reihen: [{ name: t("Zubau", "Additions"), farbe: "var(--reihe-1)", punkte: r.zubau_ws }] }),
+      verlaufKarte({ id: "zubau", titel: t("Zubau Wind und Solar", "Wind and solar additions"), unter: t("Veränderung der installierten Leistung je Jahr", "Annual change in installed capacity"), art: "saeulen", einheit: "GW", stellen: 2, quellen: ["ember"], reihen: [{ name: t("Zubau", "Additions"), farbe: "var(--reihe-1)", punkte: r.zubau_ws }] })),
+    de ? eegKarte(de.eeg) : null,
+    el("div", { class: "raster" },
       verlaufKarte({ id: "leistung", titel: t("Installierte Leistung", "Installed capacity"), unter: t("Wind und Solar", "Wind and solar"), einheit: "GW", stellen: 2, quellen: ["ember"], reihen: [{ name: "Wind", farbe: farbe("wind"), punkte: r.wind_gw }, { name: "Solar", farbe: farbe("solar"), punkte: r.solar_gw }] }),
       verlaufKarte({ id: "emissionen", titel: t("CO₂ pro Kopf", "CO₂ per capita"), unter: t("Fossile Emissionen einschließlich Zement, nach Entstehungsort", "Fossil emissions including cement, by place of origin"), einheit: "t", quellen: ["gcb"], ab: 1990, reihen: mitWelt("co2_pro_kopf") }),
-      verlaufKarte({ id: "emissionen-gesamt", titel: t("CO₂-Emissionen gesamt", "Total CO₂ emissions"), unter: t("Fossile Emissionen einschließlich Zement", "Fossil emissions including cement"), einheit: "Mt", quellen: ["gcb"], ab: 1990, reihen: [{ name: landName(iso), farbe: "var(--reihe-1)", punkte: r.co2_mt }] }),
+      verlaufKarte({ id: "emissionen-gesamt", titel: t("CO₂-Emissionen gesamt", "Total CO₂ emissions"), unter: t("Fossile Emissionen einschließlich Zement", "Fossil emissions including cement"), einheit: MIO_TONNEN(), quellen: ["gcb"], ab: 1990, reihen: [{ name: landName(iso), farbe: "var(--reihe-1)", punkte: r.co2_mt }] }),
       verlaufKarte({ id: "intensitaet", titel: t("CO₂ je Kilowattstunde Strom", "CO₂ per kilowatt-hour"), unter: t("Je tiefer, desto sauberer der Strom", "The lower, the cleaner the electricity"), einheit: "g", stellen: 0, quellen: ["ember"], reihen: mitWelt("co2_intensitaet") })),
     land.mix?.jahre.length ? hundertKarte(land.mix) : null,
     rechnerKarte(land),
     de ? deutschlandTeil(de) : null,
     berichteKarte(iso));
+  // Übersicht der langen Seite: Es stehen nur Abschnitte darin, die es für dieses Land gibt.
+  const abschnitte = [["ziele", t("Ziele 2030", "2030 targets")], ["strommix", t("Strommix", "Electricity mix")], ["eeg2027", "EEG 2027"], ["emissionen", "CO₂"], ["rechner", t("Rechner", "Calculator")], ["bundeslaender", t("Bundesländer", "Federal states")], ["berichte", t("Berichte", "Reports")]].filter(([id]) => ziel.querySelector(`#${id}:not(.ohnedaten)`));
+  fuelle(sprung, el("span", { text: t("Auf dieser Seite:", "On this page:") }), abschnitte.map(([id, name]) => el("a", { href: `#/${iso}/${id}`, text: name, onclick: (e) => { e.preventDefault(); const ort = document.getElementById(id); ort.tabIndex = -1; ort.scrollIntoView(); ort.focus({ preventScroll: true }); } })));
   if (abschnitt) document.getElementById(abschnitt)?.scrollIntoView();
 }
 

@@ -27,16 +27,26 @@ async function ansichtKarte(ziel, id = "ee_anteil", jahrText) {
   const liste = Object.keys(jahre).map(Number);
   let jahr = liste.includes(Number(jahrText)) ? Number(jahrText) : juengstesVollesJahr(jahre);
   const grenzen = klassengrenzen(k, jahre);
-  const flaechen = new Map();
+  const flaechen = new Map(), auswahlfeld = el("div", { class: "werkfeld", "aria-live": "polite" });
+  let gewaehlt = null;
+  const zeigeAuswahl = () => {
+    if (!gewaehlt) return fuelle(auswahlfeld, el("span", { class: "notiz", text: t("Land antippen, um den Wert zu sehen.", "Tap a country to see its value.") }));
+    const wert = jahre[jahr][gewaehlt];
+    return fuelle(auswahlfeld, el("strong", { text: landName(gewaehlt) }), el("span", { text: `${kName(k)}, ${jahr}: ${wert === undefined ? keineDaten() : wertText(wert, k)}` }), el("a", { href: `#/${gewaehlt}`, text: t("Land ansehen", "View country") }));
+  };
+  const waehle = (iso) => { gewaehlt = iso; auswahlfeld.setAttribute("aria-live", "polite"); zeigeAuswahl(); };
   const svg = el("svg", { viewBox: `0 0 ${KARTE.b} ${KARTE.h}`, class: "weltkarte", role: "group", "aria-label": `${t("Weltkarte", "World map")}: ${kName(k)}` },
     el("defs", {}, el("pattern", { id: "leer", width: 6, height: 6, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" }, el("rect", { width: 6, height: 6, class: "leergrund" }), el("line", { x1: 0, y1: 0, x2: 0, y2: 6, class: "leerstrich" }))));
-  for (const f of geo.formen) flaechen.set(f.i, zeichneLand(svg, f, () => jahre[jahr][f.i], k, () => jahr));
+  for (const f of geo.formen) flaechen.set(f.i, zeichneLand(svg, f, () => jahre[jahr][f.i], k, () => jahr, waehle));
   const rahmen = el("div", { class: "kartenrahmen" }, svg);
   const zoom = zoombar(rahmen, svg);
   const titel = el("output", { class: "jahr", for: "jahr" });
   const zaehler = el("span", { class: "notiz" });
   const male = () => {
     titel.textContent = jahr;
+    // Beim Ziehen am Jahresregler soll die Vorlesehilfe nicht jeden Schritt ansagen.
+    auswahlfeld.setAttribute("aria-live", "off");
+    zeigeAuswahl();
     let mitDaten = 0;
     for (const [iso, knoten] of flaechen) {
       const wert = jahre[jahr][iso];
@@ -44,14 +54,15 @@ async function ansichtKarte(ziel, id = "ee_anteil", jahrText) {
       for (const n of knoten) n.style.fill = wert === undefined ? "url(#leer)" : `var(--stufe-${klasse(wert, grenzen)})`;
     }
     const welt = jahre[jahr].WLD;
-    zaehler.textContent = `${t("Länder mit Daten", "Countries with data")}: ${mitDaten}. ${welt === undefined ? "" : `${t("Welt", "World")}: ${wertText(welt, k)}`}`;
+    const juengstes = jahr === juengstesVollesJahr(jahre) && jahr < liste.at(-1) ? t(` ${jahr} ist das jüngste Jahr, für das die meisten Länder Daten haben.`, ` ${jahr} is the latest year with data for most countries.`) : "";
+    zaehler.textContent = `${t("Länder mit Daten", "Countries with data")}: ${mitDaten}. ${welt === undefined ? "" : `${t("Welt", "World")}: ${wertText(welt, k)}.`}${juengstes}`;
   };
   const regler = el("input", { type: "range", id: "jahr", min: liste[0], max: liste.at(-1), step: 1, value: jahr, "aria-label": t("Jahr", "Year"),
-    oninput: (e) => { jahr = Number(e.target.value); male(); }, onchange: () => history.replaceState(null, "", `#/karte/${k.id}/${jahr}`) });
+    oninput: (e) => { jahr = Number(e.target.value); male(); }, onchange: () => history.replaceState(history.state, "", `#/karte/${k.id}/${jahr}`) });
   fuelle(ziel, 
     el("h1", { text: t("Weltkarte", "World map") }), kartenwahl("laender"), el("p", { class: "vorspann", text: kInfo(k) }),
     el("div", { class: "steuerleiste" }, gruppierteKennzahlen(k.id, (neu) => { location.hash = `#/karte/${neu}`; }), el("div", { class: "regler" }, titel, regler)),
-    el("section", { class: "karteikarte" }, zoom.leiste, rahmen, zoom.hinweis, kartenlegende(grenzen, k), zaehler,
+    el("section", { class: "karteikarte" }, zoom.leiste, rahmen, auswahlfeld, zoom.hinweis, kartenlegende(grenzen, k), zaehler,
       el("div", { class: "kartenfuss" }, el("span", { text: `${t("Quelle", "Source")}: ${quellenVon(k).map((q) => EWA.index.quellen[q].name).join(", ")}` }),
         el("a", { href: `#/rangliste/${k.id}`, text: t("Als Rangliste", "As ranking") }),
         quellenknopf(() => zeigeQuelle(kName(k), kInfo(k), quellenVon(k), jahr)))),
@@ -59,7 +70,7 @@ async function ansichtKarte(ziel, id = "ee_anteil", jahrText) {
   male();
 }
 
-function zeichneLand(svg, form, wert, k, jahr) {
+function zeichneLand(svg, form, wert, k, jahr, waehle) {
   const punkte = form.r.map((ring) => ring.map(projiziere));
   const alle = punkte.flat();
   const bekannt = Boolean(EWA.index.laender[form.i]);
@@ -75,7 +86,9 @@ function zeichneLand(svg, form, wert, k, jahr) {
   gruppe.addEventListener("pointerleave", versteckeHinweis);
   if (bekannt) {
     const oeffne = () => { versteckeHinweis(); location.hash = `#/${form.i}`; };
-    gruppe.addEventListener("click", oeffne);
+    // Antippen wählt nur aus, der Verweis unter der Karte öffnet die Seite. Mit der Tastatur steht der Wert schon beim Ansteuern da.
+    // Vorlesehilfen lösen den Verweis als Klick ohne Zeiger aus, dann öffnet er wie angesagt die Seite.
+    gruppe.addEventListener("click", (e) => { if (e.detail === 0) oeffne(); else waehle(form.i); });
     gruppe.addEventListener("keydown", (e) => { if (e.key === "Enter") oeffne(); });
     gruppe.addEventListener("focus", () => { const r = gruppe.getBoundingClientRect(); if (gruppe.matches(":focus-visible")) hinweis({ x: r.right, y: r.top }); });
     gruppe.addEventListener("blur", versteckeHinweis);

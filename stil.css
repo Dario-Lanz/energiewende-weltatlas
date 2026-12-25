@@ -1,7 +1,7 @@
 /* Gestaltung des Energiewende-Weltatlas: hell und dunkel, vom Smartphone bis zum Desktop. */
 :root {
   color-scheme: light;
-  --grund: #f5f6f4; --flaeche-1: #ffffff; --text: #191919; --text-2: #5c5f5c; --rand: #dcdfdb; --gitter: #e8eae7;
+  --grund: #f5f6f4; --flaeche-1: #ffffff; --text: #191919; --text-2: #5c5f5c; --rand: #dcdfdb; --rand-feld: #7f847f; --gitter: #e8eae7;
   --akzent: #1757ac; --akzent-text: #ffffff; --sanft: #e9f1fb;
   --kohle: #8a4b12; --gas: #6a4ce2; --sonst-fossil: #f47230; --kern: #b04fc0; --bio-sonst: #008a17; --wasser: #257de0; --wind: #00b894; --solar: #f2a600;
   --reihe-1: #257de0; --reihe-2: #f47230; --reihe-3: #00b894; --reihe-4: #f2a600; --reihe-5: #ee7fac;
@@ -10,7 +10,7 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --grund: #101211; --flaeche-1: #191919; --text: #efefef; --text-2: #a9aca9; --rand: #343735; --gitter: #2a2d2b;
+    --grund: #101211; --flaeche-1: #191919; --text: #efefef; --text-2: #a9aca9; --rand: #343735; --rand-feld: #767b76; --gitter: #2a2d2b;
     --akzent: #84b9f3; --akzent-text: #101211; --sanft: #1b2733;
     --kohle: #a8622a; --gas: #9887ef; --sonst-fossil: #e76624; --kern: #b865c8; --bio-sonst: #0aac23; --wasser: #338ced; --wind: #00a888; --solar: #d28e05;
     --reihe-1: #338ced; --reihe-2: #e76624; --reihe-3: #00a888; --reihe-4: #d28e05; --reihe-5: #e24d8b;
@@ -19,7 +19,7 @@
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --grund: #101211; --flaeche-1: #191919; --text: #efefef; --text-2: #a9aca9; --rand: #343735; --gitter: #2a2d2b;
+  --grund: #101211; --flaeche-1: #191919; --text: #efefef; --text-2: #a9aca9; --rand: #343735; --rand-feld: #767b76; --gitter: #2a2d2b;
   --akzent: #84b9f3; --akzent-text: #101211; --sanft: #1b2733;
   --kohle: #a8622a; --gas: #9887ef; --sonst-fossil: #e76624; --kern: #b865c8; --bio-sonst: #0aac23; --wasser: #338ced; --wind: #00a888; --solar: #d28e05;
   --reihe-1: #338ced; --reihe-2: #e76624; --reihe-3: #00a888; --reihe-4: #d28e05; --reihe-5: #e24d8b;
@@ -47,7 +47,7 @@ nav a { padding: .55rem .75rem; min-height: 44px; border-radius: 6px; color: var
 nav a:hover { color: var(--text); background: var(--sanft); }
 nav a[aria-current] { color: var(--akzent); font-weight: 650; background: var(--sanft); }
 .schalter { display: flex; gap: .4rem; }
-.schalter button, .kartenfuss button, .umschalter button { border: 1px solid var(--rand); background: var(--flaeche-1); border-radius: 6px; padding: .4rem .7rem; min-height: 40px; }
+.schalter button, .kartenfuss button, .umschalter button { border: 1px solid var(--rand-feld); background: var(--flaeche-1); border-radius: 6px; padding: .4rem .7rem; min-height: 44px; }
 button:hover { border-color: var(--akzent); }
 
 main, #fuss { max-width: 1280px; margin: 0 auto; padding: 1.6rem clamp(1rem, 3vw, 2rem); }
@@ -57,7 +57,7 @@ main, #fuss { max-width: 1280px; margin: 0 auto; padding: 1.6rem clamp(1rem, 3vw
 .landkopf { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem 2rem; flex-wrap: wrap; }
 .landkopf > div { flex: 1 1 24rem; }
 .feld { display: grid; grid-template-columns: minmax(0, 1fr); gap: .25rem; font-size: .9rem; color: var(--text-2); margin-bottom: 1rem; }
-select { min-height: 44px; padding: .4rem .7rem; border: 1px solid var(--rand); border-radius: 6px; background: var(--flaeche-1); color: var(--text); max-width: min(100%, 22rem); font-size: 1rem; }
+select { min-height: 44px; padding: .4rem .7rem; border: 1px solid var(--rand-feld); border-radius: 6px; background: var(--flaeche-1); color: var(--text); max-width: min(100%, 22rem); font-size: 1rem; }
 
 .kacheln { display: grid; grid-template-columns: repeat(3, 1fr); gap: .8rem; margin-bottom: 1rem; }
 .kacheln.vier { grid-template-columns: repeat(4, 1fr); }
@@ -105,7 +105,7 @@ select { min-height: 44px; padding: .4rem .7rem; border: 1px solid var(--rand); 
 .leergrund { fill: var(--leer-1); } .leerstrich { stroke: var(--leer-2); stroke-width: 2.5; }
 .steuerleiste { display: flex; flex-wrap: wrap; gap: .4rem 2rem; align-items: flex-end; }
 .regler { display: grid; gap: .2rem; flex: 1 1 16rem; margin-bottom: 1rem; }
-input[type="range"] { width: 100%; min-height: 36px; accent-color: var(--akzent); }
+input[type="range"] { width: 100%; min-height: 44px; accent-color: var(--akzent); }
 .jahr { font-size: 1.5rem; font-weight: 680; line-height: 1; }
 
 .balkenliste { list-style: none; margin: 0; padding: 0; display: grid; gap: .3rem; font-size: .92rem; }
@@ -119,7 +119,7 @@ input[type="range"] { width: 100%; min-height: 36px; accent-color: var(--akzent)
 .fortschritt { height: 10px; border-radius: 5px; background: var(--gitter); overflow: hidden; margin: .25rem 0; } .fortschritt i { display: block; height: 100%; background: var(--reihe-1); }
 
 .rechnerraster { display: grid; grid-template-columns: 1fr 1.3fr; gap: 1.5rem; align-items: center; }
-.ergebnis p { display: grid; grid-template-columns: 8.5rem 1fr; gap: 1rem; margin: .5rem 0; align-items: baseline; } .ergebnis strong { font-size: 1.45rem; text-align: right; white-space: nowrap; }
+.ergebnis p { display: grid; grid-template-columns: 10.5rem 1fr; gap: 1rem; margin: .5rem 0; align-items: baseline; } .ergebnis strong { font-size: 1.45rem; text-align: right; white-space: nowrap; }
 .grosssatz { font-size: 1.15rem; max-width: 60ch; } .grosssatz strong { font-size: 1.7rem; }
 .brotkrumen { display: block; overflow: visible; margin: 0 0 .8rem; font-size: .95rem; } .brotkrumen ol { display: flex; flex-wrap: wrap; align-items: center; list-style: none; margin: 0; padding: 0; }
 .brotkrumen li { display: inline-flex; align-items: center; } .brotkrumen li + li::before { content: "›"; color: var(--text-2); margin: 0 .15rem; }
@@ -127,7 +127,7 @@ input[type="range"] { width: 100%; min-height: 36px; accent-color: var(--akzent)
 summary::before { content: "▸"; margin-right: .5rem; } [open] > summary::before { content: "▾"; }
 summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--akzent); font-weight: 600; }
 .annahmen { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: 0 1rem; align-items: end; }
-input[type="number"], input[type="search"] { width: 100%; min-height: 44px; padding: .4rem .7rem; border: 1px solid var(--rand); border-radius: 6px; background: var(--flaeche-1); font-size: 1rem; }
+input[type="number"], input[type="search"] { width: 100%; min-height: 44px; padding: .4rem .7rem; border: 1px solid var(--rand-feld); border-radius: 6px; background: var(--flaeche-1); font-size: 1rem; }
 .marken { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; }
 .marke-land { display: inline-flex; align-items: center; gap: .45rem; border: 1px solid var(--rand); background: var(--flaeche-1); border-radius: 6px; padding: 0 0 0 .7rem; }
 .marke-land i { width: 12px; height: 12px; border-radius: 3px; } .marke-land button { border: 0; background: none; width: 44px; height: 44px; font-size: 1.2rem; }
@@ -147,7 +147,7 @@ dialog { border: 1px solid var(--rand); border-radius: 12px; background: var(--f
 }
 @media (max-width: 620px) {
   .kopf { position: static; } nav { order: 3; flex-basis: 100%; margin: 0 -.5rem; }
-  .schalter { margin-left: auto; } .marke { font-size: .98rem; }
+  .kopf { column-gap: .4rem; } .schalter { margin-left: auto; gap: .3rem; } .schalter button { padding: .3rem .45rem; font-size: .88rem; } .marke { font-size: .92rem; gap: .4rem; }
   .kacheln, .kacheln.vier { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; } .kachel { padding: .7rem; }
   .kachelname { hyphens: auto; } .zielraster { grid-template-columns: 1fr; }
   .balkenliste li:has(a) { min-height: 44px; }
@@ -171,9 +171,9 @@ dialog { border: 1px solid var(--rand); border-radius: 12px; background: var(--f
 .ichraster { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 1rem; align-items: start; } fieldset { border: 0; padding: 0; margin: 0 0 1rem; min-width: 0; } legend { display: flex; align-items: center; gap: .5rem; font-weight: 650; font-size: 1.1rem; padding: 0; margin-bottom: .5rem; }
 .regler output:not(.jahr) { font-weight: 650; font-variant-numeric: tabular-nums; } .zusammen { background: var(--sanft); border-radius: 8px; padding: .8rem 1rem; margin-top: 1rem; } .zusammen p { margin: .3rem 0; }
 .kartenstapel { position: relative; } .kartenstapel .punkte { position: absolute; inset: 0; width: 100%; height: 100%; } .land.grund { fill: var(--leer-1); }
-.filterleiste { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .8rem; } .filterleiste button { display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; padding: .4rem .8rem; border: 1px solid var(--rand); border-radius: 6px; background: var(--flaeche-1); } .filterleiste i { width: 12px; height: 12px; border-radius: 50%; }
+.filterleiste { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .8rem; } .filterleiste button { display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; padding: .4rem .8rem; border: 1px solid var(--rand-feld); border-radius: 6px; background: var(--flaeche-1); } .filterleiste i { width: 12px; height: 12px; border-radius: 50%; }
 .filterleiste [aria-pressed="false"] { color: var(--text-2); text-decoration: line-through; } .filterleiste [aria-pressed="false"] i { background: var(--leer-2) !important; }
-.zoomleiste { display: flex; justify-content: flex-end; gap: .4rem; margin-bottom: .5rem; } .zoomleiste button { min-width: 44px; min-height: 44px; padding: .3rem .8rem; border: 1px solid var(--rand); border-radius: 6px; background: var(--flaeche-1); color: var(--text); font-size: 1.05rem; } .zoomleiste button:disabled { opacity: .45; cursor: default; }
+.zoomleiste { display: flex; justify-content: flex-end; gap: .4rem; margin-bottom: .5rem; } .zoomleiste button { min-width: 44px; min-height: 44px; padding: .3rem .8rem; border: 1px solid var(--rand-feld); border-radius: 6px; background: var(--flaeche-1); color: var(--text); font-size: 1.05rem; } .zoomleiste button:disabled { opacity: .45; cursor: default; }
 .kartenrahmen, .kartenrahmen * { touch-action: pan-x pan-y; } .kartenrahmen.vergroessert, .kartenrahmen.vergroessert * { touch-action: none; } .kartenrahmen.vergroessert { cursor: grab; user-select: none; -webkit-user-select: none; }
 .werkfeld { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .7rem; min-height: 44px; } .umschalter { margin-bottom: .6rem; }
 .eegraster { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 1.4rem 1.6rem; margin: 1.2rem 0; } .eegraster h3 { margin: .3rem 0 .1rem; } .eegraster strong { font-size: 1.35rem; } .eegraster p { margin: .3rem 0 0; } .eegraster svg { width: 34px; height: 34px; }
@@ -200,3 +200,13 @@ dialog { border: 1px solid var(--rand); border-radius: 12px; background: var(--f
 .begriffe dt { font-weight: 650; margin-top: .6rem; } .begriffe dd { margin: 0; }
 @media (max-width: 960px) { .schritte, .wunschliste { grid-template-columns: minmax(0, 1fr); } }
 .leise { color: var(--text-2); margin: .3rem 0; }
+button.kachel { border-color: var(--rand-feld); } #ziel a { padding: .65rem .3rem; }
+.sprungzeile { align-items: center; gap: 0 1.1rem; } .sprungzeile span { color: var(--text-2); }
+.ergebniszeile { display: none; }
+@media (max-width: 960px) {
+  .ergebniszeile { display: flex; justify-content: space-between; align-items: center; gap: 1rem; position: sticky; bottom: 0; z-index: 5; margin: 0 -1.1rem -1.1rem; padding: .3rem 1.1rem; background: var(--sanft); border-top: 1px solid var(--rand-feld); border-radius: 0 0 10px 10px; }
+  .ergebniszeile strong { font-size: 1.25rem; } .ergebniszeile span { white-space: nowrap; } .ergebniszeile a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
+  .ichraster input, .ichraster select { scroll-margin-bottom: 6rem; }
+}
+@media print { .ergebniszeile, .sprungzeile { display: none; } }
+.raster + .raster { margin-top: 1rem; } section[tabindex="-1"]:focus { outline: none; }

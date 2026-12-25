@@ -27,7 +27,8 @@ function wertText(wert, k) {
   return `${zahl(wert, klein ? Math.max(k.stellen, 2) : k.stellen)}\u00a0${einheit(k)}`;
 }
 
-const einheit = (k) => (k.einheit === "kg ÖE" ? t("kg ÖE", "kg oe") : k.einheit);
+const MIO_TONNEN = () => t("Mio. t", "million t");
+const einheit = (k) => (k.einheit === "kg ÖE" ? t("kg ÖE", "kg oe") : k.einheit === "Mt" ? MIO_TONNEN() : k.einheit);
 const kennzahl = (id) => EWA.index.kennzahlen.find((k) => k.id === id);
 const kName = (k) => k[EWA.sprache];
 const kInfo = (k) => k[`info_${EWA.sprache}`];

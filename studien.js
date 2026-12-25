@@ -1,4 +1,4 @@
-// Studien, Berichte und Länderprofile je Land, gefüllt von pipeline/studien.py, pipeline/berichte.py und pipeline/berichte.json.
+// Studien, Berichte und Länderprofile je Land.
 "use strict";
 const STUDIEN_ALT_AB_TAGE = 120;
 const BERICHTE_GLEICH_SICHTBAR = 12;

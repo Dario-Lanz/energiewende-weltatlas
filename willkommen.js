@@ -2,7 +2,9 @@
 "use strict";
 // Das gewählte Land gilt, bis die Seite geschlossen wird, damit alle drei Schritte beim selben Land bleiben.
 const LADEHINWEIS_NACH_MS = 400;
-const START = { land: "DEU" };
+// Das zuletzt gewählte Land gilt für das ganze Menü, bis die Seite geschlossen wird.
+const START = { land: "DEU", gewaehlt: false };
+function merkeLand(iso) { START.land = iso; START.gewaehlt = true; }
 
 // Kurze Antwort für das gewählte Land: ein Satz und ein Balken von 0 bis 100.
 function kurzantwort(iso, reihe) {
@@ -46,7 +48,7 @@ function anwendungshilfe(iso) {
     el("h3", { text: t("Ich möchte …", "I want to …") }), el("ul", { class: "wunschliste" }, hilfeListe(iso).map(([ziel, text]) => el("li", {}, el("a", { href: ziel, text })))),
     el("details", {}, el("summary", { text: t("So wird der Weltatlas bedient", "How to use the atlas") }), el("ul", {}, [
       t("Diagramm antippen: Der genaue Wert erscheint.", "Tap a chart: the exact value appears."),
-      t("Land auf der Weltkarte antippen: Die Seite dieses Landes öffnet sich.", "Tap a country on the world map: that country’s page opens."),
+      t("Land auf der Weltkarte antippen: Der Wert erscheint unter der Karte, „Land ansehen“ öffnet die Seite dazu.", "Tap a country on the world map: its value appears below the map, “View country” opens its page."),
       t("Land wechseln: oben auf der jeweiligen Seite im Feld „Land wählen“.", "Change country: in the “Choose country” field at the top of the page."),
       t("„Tabelle“ zeigt die Zahlen hinter einem Diagramm, „CSV“ lädt sie für Excel herunter.", "“Table” shows the numbers behind a chart, “CSV” downloads them for Excel."),
       t("„Quelle und Lizenz“ sagt, woher eine Zahl stammt.", "“Source and licence” says where a number comes from."),
@@ -70,7 +72,8 @@ async function ansichtStart(ziel) {
       anwendungshilfe(iso));
   };
   const wechsle = async (iso) => {
-    START.land = iso;
+    merkeLand(iso);
+    rahmenBeschriften("start");
     // Dauert das Laden, sollen unter dem neuen Namen nicht die Zahlen des alten Landes stehen.
     const warten = setTimeout(() => { if (feld().value === iso) fuelle(bereich, el("p", { class: "karteikarte", role: "status", text: t(`${landName(iso)} wird geladen …`, `Loading ${landName(iso)} …`) })); }, LADEHINWEIS_NACH_MS);
     try { await zeigeLand(iso); } catch (fehler) {
@@ -80,6 +83,6 @@ async function ansichtStart(ziel) {
   };
   const wahl = auswahl(t("Land wählen", "Choose country"), laenderSortiert().map((i) => [i, landName(i)]), START.land, wechsle, "startland");
   fuelle(ziel, el("div", { class: "landkopf" }, el("div", {}, el("h1", { text: t("Wie weit ist die Energiewende?", "How far along is the energy transition?") }),
-    el("p", { class: "vorspann", id: "ziel" }, el("strong", { text: t("Das Ziel: ", "The goal: ") }), t("In drei Schritten verstehen, wo ein Land steht, was hilft und was jeder selbst tun kann.", "Understand in three steps where a country stands, what helps and what each of us can do.")), el("p", { class: "wegweiser" }, el("a", { href: "#hilfe", text: t("Zur Hilfe", "Go to help"), onclick: (e) => { e.preventDefault(); document.getElementById("hilfe")?.scrollIntoView(); } }))), wahl), bereich);
+    el("p", { class: "vorspann", id: "ziel" }, el("strong", { text: t("Das Ziel: ", "The goal: ") }), t("In drei Schritten verstehen, wo ein Land steht, was hilft und was jeder selbst tun kann.", "Understand in three steps where a country stands, what helps and what each of us can do."), " ", el("a", { href: "#hilfe", text: t("Zur Hilfe", "Go to help"), onclick: (e) => { e.preventDefault(); document.getElementById("hilfe")?.scrollIntoView(); } }))), wahl), bereich);
   await zeigeLand(START.land);
 }

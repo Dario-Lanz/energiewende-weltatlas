@@ -1,4 +1,4 @@
-// Häufige Fragen zur Energiewende mit kurzer Antwort, Bild, offenem Punkt und Quelle. Die Inhalte stehen in pipeline/fragen.json.
+// Häufige Fragen zur Energiewende mit kurzer Antwort, Bild, offenem Punkt und Quelle.
 "use strict";
 
 // Waagerechte Balken auf gemeinsamer Skala. Beginnt ein Balken nicht bei null, zeigt er eine Spanne.

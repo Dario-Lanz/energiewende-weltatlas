@@ -9,7 +9,7 @@ const KW = { name: 0, traeger: 1, mw: 2, gwh: 3, kt: 4, laenge: 5, breite: 6, id
 const REGLER = { anteil: 100, wind: 2, solar: 2 };
 
 const stromText = (gwh) => (gwh >= 1000 ? `${zahl(gwh / 1000, gwh >= 1e5 ? 0 : 1)}\u00a0TWh` : `${zahl(gwh, gwh >= 100 ? 0 : 1)}\u00a0GWh`);
-const co2Text = (kt) => (Math.abs(kt) >= 1000 ? `${zahl(kt / 1000, Math.abs(kt) >= 1e5 ? 0 : 1)}\u00a0Mt` : Math.abs(kt) >= 1 ? `${zahl(kt, 0)}\u00a0kt` : `${zahl(kt * 1000, 0)}\u00a0t`);
+const co2Text = (kt) => (Math.abs(kt) >= 1000 ? `${zahl(kt / 1000, Math.abs(kt) >= 1e5 ? 0 : 1)}\u00a0${MIO_TONNEN()}` : `${zahl(Number((kt * 1000).toPrecision(3)), 0)}\u00a0t`);
 // Überschlagswerte auf drei Stellen, damit sie nicht genauer wirken, als sie sind.
 const ueberschlag = (wert) => {
   for (const [grenze, wort] of [[1e9, t("Mrd.", "billion")], [1e6, t("Mio.", "million")]]) if (Number.isFinite(wert) && wert >= grenze) return `${zahl(Number((wert / grenze).toPrecision(3)), wert / grenze < 10 ? 2 : wert / grenze < 100 ? 1 : 0)}\u00a0${wort}`;
@@ -49,14 +49,15 @@ function ersatzKarte({ titel, gwh, kt, land, welt, windradMw, proKopf, jahr }) {
   const zeile = (wert, text) => el("p", {}, el("strong", { text: wert }), el("span", { text }));
   const rechne = () => {
     const e = ersatzRechnung({ ...w, anteil: REGLER.anteil }), menschen = (e.ersparnis * 1000) / proKopf;
+    const windText = t(`Windräder mit je ${zahl(w.windradMw)} MW wären nötig, wenn alles vom Wind käme.`, `wind turbines of ${zahl(w.windradMw)} MW each would be needed if all of it came from the wind.`);
+    const menschenText = t("Menschen verursachen hier im Durchschnitt so viel fossiles CO₂ im Jahr, wie gespart würde.", "people here cause as much fossil CO₂ per year on average as would be saved.");
     fuelle(ergebnis, 
       zeile(co2Text(e.ersparnis), t(`weniger CO₂-Äquivalente im Jahr, das sind ${ganzeZahl(e.anteil)} %.`, `fewer CO₂ equivalents per year, a cut of ${ganzeZahl(e.anteil)}%.`)),
       zeile(stromText(e.gwh), t("Strom im Jahr müssten Wind und Sonne liefern.", "of electricity per year would have to come from wind and sun.")),
-      zeile(ueberschlag(e.windraeder), t(`Windräder mit je ${zahl(w.windradMw)} MW könnten das im Jahr erzeugen,`, `wind turbines of ${zahl(w.windradMw)} MW each could generate this in a year,`)),
-      zeile(`${zahl(e.solarGw, e.solarGw < 10 ? 2 : 0)}\u00a0GW`, t("Solarleistung wären es, wenn alles von der Sonne käme.", "of solar capacity would be needed if all of it came from the sun.")),
-      Number.isFinite(menschen) ? zeile(ueberschlag(menschen), t("Menschen verursachen hier im Durchschnitt so viel fossiles CO₂ im Jahr.", "people here cause this much fossil CO₂ per year on average.")) : null,
-      bildmenge({ symbol: "windrad", anzahl: e.windraeder, f: farbe("wind"), text: t("Windräder", "wind turbines"), eins: t("Windräder", "turbines") }),
-      bildmenge({ symbol: "mensch", anzahl: menschen, f: "var(--reihe-2)", text: t("Menschen mit ihrem fossilen CO₂ eines Jahres", "people and their fossil CO₂ for one year"), eins: t("Menschen", "people") }));
+      zeile(`${zahl(e.solarGw, e.solarGw < 10 ? 2 : 0)}\u00a0GW`, t("Solarleistung wären nötig, wenn alles von der Sonne käme.", "of solar capacity would be needed if all of it came from the sun.")),
+      // Sehr kleine und fehlende Mengen haben kein Bild, dann steht die Zahl allein.
+      bildmenge({ symbol: "windrad", anzahl: e.windraeder, f: farbe("wind"), text: windText, eins: t("Windräder", "turbines") }) ?? zeile(ueberschlag(e.windraeder), windText),
+      bildmenge({ symbol: "mensch", anzahl: menschen, f: "var(--reihe-2)", text: menschenText, eins: t("Menschen", "people") }) ?? (Number.isFinite(menschen) ? zeile(ueberschlag(menschen), menschenText) : null));
   };
   const wert = el("output", { text: `${REGLER.anteil} %` });
   const regler = el("label", { class: "regler" }, el("span", {}, t("So viel wird ersetzt:", "Share replaced:"), " ", wert),
@@ -93,7 +94,7 @@ function ebenenKarte({ id, titel, unter, zeilen, jahr, suche }) {
       fuelle(f, sichtbar.length ? balkenliste(sichtbar.map((z) => ({ name: z.name, ziel: z.ziel, teile: [{ wert: z.kt, farbe: z.farbe }], text: co2Text(z.kt) })), zeilen[0].kt) : el("p", { class: "keinedaten", text: t("Kein Treffer", "No match") }),
         ...(sichtbar.length < treffer.length ? [el("p", {}, mehr)] : []));
     },
-    tabelle: () => [[t("Name", "Name"), t("Strom (GWh)", "Electricity (GWh)"), t("Emissionen (kt)", "Emissions (kt)"), "g/kWh"], zeilen.map((z) => [z.name, z.gwh, z.kt, Math.round((z.kt / z.gwh) * 1000)])],
+    tabelle: () => [[t("Name", "Name"), t("Strom (GWh)", "Electricity (GWh)"), t("Emissionen (t)", "Emissions (t)"), "g/kWh"], zeilen.map((z) => [z.name, z.gwh, Math.round(z.kt * 1000), Math.round((z.kt / z.gwh) * 1000)])],
     notiz: hinweisSchaetzung() });
   return kasten;
 }
@@ -115,7 +116,7 @@ async function ansichtRechner(ziel, isoText = "WLD", traeger, ...rest) {
     const zeilen = laender.filter((i) => werke.laender[i]).map((i) => ({ name: landName(i), ziel: `#/rechner/${i}`, farbe: "var(--reihe-1)", ...summeVon(Object.values(werke.laender[i]).map(([, gwh, kt]) => ({ gwh, kt }))) })).sort((a, b) => b.kt - a.kt);
     const ohneFossile = laender.filter((i) => !werke.laender[i]);
     const hinweis = iso === "WLD" ? "" : t(`Für ${landName(iso)} sind keine fossilen Kraftwerke erfasst. `, `No fossil power plants are recorded for ${landName(iso)}. `);
-    return seite(t("Rechner: Welt", "Calculator: World"), hinweis + t("Vom Groben ins Feine: Land anklicken, dann Energieträger, dann das einzelne Kraftwerk.", "From coarse to fine: click a country, then a fuel, then a single power plant."),
+    return seite(t("Rechner: Welt", "Calculator: World"), hinweis + t("Hier wird für die ganze Welt gerechnet. Für mehr Einzelheiten ein Land wählen, danach geht es weiter bis zum einzelnen Kraftwerk.", "This calculates for the whole world. For more detail choose a country, then go on down to a single power plant."),
       ersatzKarte({ ...grund, titel: t("Wenn fossiler Strom weltweit ersetzt wird", "If fossil power worldwide is replaced"), ...summeVon(zeilen) }),
       ebenenKarte({ id: "ebene", titel: t("Emissionen der fossilen Kraftwerke nach Land", "Emissions of fossil power plants by country"), unter: t(`CO₂-Äquivalente ${jahr}. Zum Hineinklicken.`, `CO₂ equivalents in ${jahr}. Click to go deeper.`), zeilen, jahr, suche: t("Land suchen", "Search country") }),
       el("section", { class: "karteikarte", id: "ohne-fossile" }, el("h2", { text: t("Länder ohne erfasste fossile Kraftwerke", "Countries without recorded fossil power plants") }),
