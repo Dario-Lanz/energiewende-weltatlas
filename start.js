@@ -1,12 +1,13 @@
 // Startet die Seite: Navigation, Direktlinks, Sprache und Farbschema.
 "use strict";
-const ANSICHTEN = { start: ansichtStart, karte: ansichtKarte, erde: ansichtErde, vergleich: ansichtVergleich, rangliste: ansichtRangliste, daten: ansichtDaten, rechner: ansichtRechner, kraftwerke: ansichtKraftwerke, wege: ansichtWege, ich: ansichtIch, studien: ansichtStudien, lage: ansichtLage, mehr: ansichtMehr };
+const ANSICHTEN = { start: ansichtStart, karte: ansichtKarte, erde: ansichtErde, vergleich: ansichtVergleich, rangliste: ansichtRangliste, daten: ansichtDaten, rechner: ansichtRechner, kraftwerke: ansichtKraftwerke, wege: ansichtWege, ich: ansichtIch, studien: ansichtStudien, lage: ansichtLage, handel: ansichtHandel, mehr: ansichtMehr };
 const WEITERE = new Set(["erde", "lage", "studien", "vergleich", "rangliste", "daten"]);
 let laufendeAnsicht = 0;
 
 // Übersicht der übrigen Ansichten, damit das Menü kurz bleibt.
 function ansichtMehr(ziel) {
-  const kacheln = [["erde", "wolke", t("Erde", "Earth"), t("CO₂ in der Luft, Erwärmung und Strom weltweit.", "CO₂ in the air, warming and electricity worldwide.")],
+  const kacheln = [["handel", "blitz", t("Stromhandel", "Electricity trade"), t("Welches Land Strom einkauft, welches verkauft, und wer Deutschland beliefert.", "Which country buys electricity, which sells it, and who supplies Germany.")],
+    ["erde", "wolke", t("Erde", "Earth"), t("CO₂ in der Luft, Erwärmung und Strom weltweit.", "CO₂ in the air, warming and electricity worldwide.")],
     ["lage", "fabrik", t("Für Regierungen", "For governments"), t("Lagebild je Land zum Ausdrucken: Stand, größte Quellen, Möglichkeiten.", "Printable briefing per country: status, largest sources, options.")],
     ["studien", "mensch", t("Studien", "Studies"), t("Neue Forschung zu jedem Land, ältere im Archiv.", "New research on every country, older work in the archive.")],
     ["vergleich", "haus", t("Vergleich", "Compare"), t("Bis zu fünf Länder nebeneinander.", "Up to five countries side by side.")],
@@ -26,7 +27,7 @@ function erinnere(schluessel) {
 function rahmenBeschriften(teil) {
   document.documentElement.lang = EWA.sprache;
   const punkte = [["start", "#/", t("Start", "Start")], ["DEU", "#/DEU", t("Länder", "Countries")], ["karte", "#/karte", t("Karte", "Map")], ["wege", "#/wege", t("Lösungen", "Solutions")], ["ich", "#/ich", t("Mein Einfluss", "My impact")], ["rechner", "#/rechner", t("Rechner", "Calculator")], ["mehr", "#/mehr", t("Mehr", "More")]];
-  const aktiv = teil === "kraftwerke" ? "karte" : WEITERE.has(teil) ? "mehr" : ANSICHTEN[teil] ? teil : "DEU";
+  const aktiv = teil === "kraftwerke" || teil === "handel" ? "karte" : WEITERE.has(teil) ? "mehr" : ANSICHTEN[teil] ? teil : "DEU";
   fuelle(document.getElementById("navigation"), ...punkte.map(([id, ziel, name]) => el("a", { href: ziel, "aria-current": id === aktiv ? "page" : null, text: name })));
   // Auf dem Handy ist das Menü breiter als der Schirm: Der aktive Punkt rückt ins Bild, die Seite selbst bleibt stehen.
   const leiste = document.getElementById("navigation"), punkt = leiste.querySelector("[aria-current]");

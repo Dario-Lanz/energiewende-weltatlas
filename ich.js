@@ -2,7 +2,7 @@
 "use strict";
 const WOCHEN = 52;
 // Startwerte sind ein Beispiel und bleiben nur im Arbeitsspeicher.
-const ICH = { personen: 2, strom: 3470, flaeche: 90, heizung: "gas", autoKm: 150, antrieb: "benzin", imAuto: 1, bahnKm: 30, flugKm: 1000, essen: "misch" };
+const ICH = { personen: 2, strom: HAUSHALT_KWH, flaeche: 90, heizung: "gas", autoKm: 150, antrieb: "benzin", imAuto: 1, bahnKm: 30, flugKm: 1000, essen: "misch" };
 
 /* Emissionen je Person und Jahr in Tonnen CO2-Äquivalenten, nach Bereichen. */
 function rechneIch(e, f) {

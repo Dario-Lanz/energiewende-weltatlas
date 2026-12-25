@@ -43,6 +43,10 @@ function bildmenge({ symbol, anzahl, text, eins, f }) {
     el("small", { text: je === 1 ? t("Ein Symbol steht für eins davon.", "One symbol stands for one of them.") : `${t("Ein Symbol steht für", "One symbol stands for")} ${einheitText(je)} ${eins}.` }));
 }
 
+// Eine Strommenge in GWh als Zahl der Haushalte, die sie ein Jahr lang bräuchten.
+const haushaltsBild = (gwh, satz) => bildmenge({ symbol: "haus", anzahl: (gwh * 1e6) / HAUSHALT_KWH, f: "var(--reihe-2)", eins: t("Haushalte", "households"),
+  text: t(`Zwei-Personen-Haushalte in Deutschland (je ${zahl(HAUSHALT_KWH, 0)} kWh im Jahr) ${satz}.`, `two-person households in Germany (${zahl(HAUSHALT_KWH, 0)} kWh a year each) ${satz}.`) });
+
 // Verteilt hundert Kästchen auf Anteile, die Reste gehen an die größten Nachkommastellen.
 function hundertTeile(werte) {
   const summe = werte.reduce((s, w) => s + w, 0), genau = werte.map((w) => (w / summe) * 100), teile = genau.map(Math.floor);

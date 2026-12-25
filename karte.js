@@ -92,5 +92,5 @@ function kartenlegende(grenzen, k) {
     el("li", {}, el("i", { class: "leer" }), keineDaten()), el("li", { text: `(${einheit(k)})` }));
 }
 
-// Umschalter zwischen eingefärbten Ländern und einzelnen Kraftwerken.
-const kartenwahl = (aktiv) => umschalter(t("Darstellung", "Display"), [["laender", t("Länder", "Countries")], ["kraftwerke", t("Kraftwerke", "Power plants")]], aktiv, (w) => { location.hash = w === "laender" ? "#/karte" : "#/kraftwerke"; });
+// Umschalter zwischen eingefärbten Ländern, einzelnen Kraftwerken und dem Stromhandel.
+const kartenwahl = (aktiv) => umschalter(t("Darstellung", "Display"), [["laender", t("Länder", "Countries")], ["kraftwerke", t("Kraftwerke", "Power plants")], ["handel", t("Stromhandel", "Electricity trade")]], aktiv, (w) => { location.hash = w === "laender" ? "#/karte" : `#/${w}`; });

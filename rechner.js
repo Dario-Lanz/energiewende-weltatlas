@@ -8,7 +8,6 @@ const KW = { name: 0, traeger: 1, mw: 2, gwh: 3, kt: 4, laenge: 5, breite: 6, id
 // Reglerstellungen bleiben beim Hineinklicken erhalten.
 const REGLER = { anteil: 100, wind: 2, solar: 2 };
 
-const fossil = () => EWA.mix.filter(([q]) => ["kohle", "gas", "sonst_fossil"].includes(q)).map(([q, de, en]) => [q, t(de, en)]);
 const stromText = (gwh) => (gwh >= 1000 ? `${zahl(gwh / 1000, gwh >= 1e5 ? 0 : 1)}\u00a0TWh` : `${zahl(gwh, gwh >= 100 ? 0 : 1)}\u00a0GWh`);
 const co2Text = (kt) => (Math.abs(kt) >= 1000 ? `${zahl(kt / 1000, Math.abs(kt) >= 1e5 ? 0 : 1)}\u00a0Mt` : Math.abs(kt) >= 1 ? `${zahl(kt, 0)}\u00a0kt` : `${zahl(kt * 1000, 0)}\u00a0t`);
 // Überschlagswerte auf drei Stellen, damit sie nicht genauer wirken, als sie sind.
@@ -104,30 +103,42 @@ const summeVon = (liste) => liste.reduce((s, z) => ({ gwh: s.gwh + z.gwh, kt: s.
 async function ansichtRechner(ziel, isoText = "WLD", traeger, ...rest) {
   const iso = isoText.toUpperCase();
   if (iso === "DEU" && traeger === "stunden") return ansichtStunden(ziel, ...rest);
-  const [werke, welt, de] = await Promise.all([hole("kraftwerke/welt.json"), hole("land/WLD.json"), hole("deutschland.json")]);
-  const bekannt = Object.hasOwn(werke.laender, iso), pfad = [[t("Welt", "World"), "#/rechner"]], namen = Object.fromEntries(fossil());
+  const [werke, andere, welt, de] = await Promise.all([hole("kraftwerke/welt.json"), hole("anlagen/welt.json"), hole("land/WLD.json"), hole("deutschland.json")]);
+  const bekannt = Object.hasOwn(werke.laender, iso) || Object.hasOwn(andere.laender, iso), pfad = [[t("Welt", "World"), "#/rechner"]], namen = Object.fromEntries(EWA.mix.map(([q, de, en]) => [q, t(de, en)]));
   const land = bekannt ? await hole(`land/${iso}.json`) : welt, jahr = werke.jahr;
   const grund = { land, welt, windradMw: de.ee.windrad_mw, proKopf: letzterWert(land.reihen.co2_pro_kopf)?.[1], jahr };
-  const laender = Object.keys(werke.laender).sort((a, b) => landName(a).localeCompare(landName(b), EWA.sprache));
+  const laender = [...new Set([...Object.keys(werke.laender), ...Object.keys(andere.laender)])].sort((a, b) => landName(a).localeCompare(landName(b), EWA.sprache));
   const wahl = auswahl(t("Land wählen", "Choose country"), [["WLD", t("Welt", "World")], ...laender.map((i) => [i, landName(i)])], bekannt ? iso : "WLD", (i) => { location.hash = `#/rechner/${i}`; }, "rechnerland");
   const seite = (titel, vorspann, ...teile) => fuelle(ziel, brotkrumen(pfad), el("div", { class: "landkopf" }, el("div", {}, el("h1", { text: titel }), el("p", { class: "vorspann", text: vorspann })), wahl), ...teile);
 
   if (!bekannt) {
-    const zeilen = laender.map((i) => ({ name: landName(i), ziel: `#/rechner/${i}`, farbe: "var(--reihe-1)", ...summeVon(Object.values(werke.laender[i]).map(([, gwh, kt]) => ({ gwh, kt }))) })).sort((a, b) => b.kt - a.kt);
+    const zeilen = laender.filter((i) => werke.laender[i]).map((i) => ({ name: landName(i), ziel: `#/rechner/${i}`, farbe: "var(--reihe-1)", ...summeVon(Object.values(werke.laender[i]).map(([, gwh, kt]) => ({ gwh, kt }))) })).sort((a, b) => b.kt - a.kt);
+    const ohneFossile = laender.filter((i) => !werke.laender[i]);
     const hinweis = iso === "WLD" ? "" : t(`Für ${landName(iso)} sind keine fossilen Kraftwerke erfasst. `, `No fossil power plants are recorded for ${landName(iso)}. `);
     return seite(t("Rechner: Welt", "Calculator: World"), hinweis + t("Vom Groben ins Feine: Land anklicken, dann Energieträger, dann das einzelne Kraftwerk.", "From coarse to fine: click a country, then a fuel, then a single power plant."),
       ersatzKarte({ ...grund, titel: t("Wenn fossiler Strom weltweit ersetzt wird", "If fossil power worldwide is replaced"), ...summeVon(zeilen) }),
-      ebenenKarte({ id: "ebene", titel: t("Emissionen der fossilen Kraftwerke nach Land", "Emissions of fossil power plants by country"), unter: t(`CO₂-Äquivalente ${jahr}. Zum Hineinklicken.`, `CO₂ equivalents in ${jahr}. Click to go deeper.`), zeilen, jahr, suche: t("Land suchen", "Search country") }));
+      ebenenKarte({ id: "ebene", titel: t("Emissionen der fossilen Kraftwerke nach Land", "Emissions of fossil power plants by country"), unter: t(`CO₂-Äquivalente ${jahr}. Zum Hineinklicken.`, `CO₂ equivalents in ${jahr}. Click to go deeper.`), zeilen, jahr, suche: t("Land suchen", "Search country") }),
+      el("section", { class: "karteikarte", id: "ohne-fossile" }, el("h2", { text: t("Länder ohne erfasste fossile Kraftwerke", "Countries without recorded fossil power plants") }),
+        el("p", { text: t("Dort sind nur Kraftwerke ohne Kohle, Gas und Öl erfasst.", "Only power plants without coal, gas and oil are recorded there.") }),
+        el("ul", { class: "wunschliste" }, ohneFossile.map((i) => el("li", {}, el("a", { href: `#/rechner/${i}`, text: landName(i) }))))));
   }
 
   pfad.push([landName(iso), `#/rechner/${iso}`]);
-  if (!Object.hasOwn(werke.laender[iso], traeger ?? "")) {
-    const zeilen = Object.entries(werke.laender[iso]).map(([q, [anzahl, gwh, kt]]) => ({ name: `${namen[q]} (${zahl(anzahl, 0)})`, ziel: `#/rechner/${iso}/${q}`, farbe: farbe(q), gwh, kt })).sort((a, b) => b.kt - a.kt);
+  const fossile = werke.laender[iso] ?? {}, eintraege = andere.laender[iso];
+  const kennzahlenLink = () => el("p", {}, el("a", { href: `#/${iso}`, text: t(`Alle Kennzahlen: ${landName(iso)}`, `All indicators: ${landName(iso)}`) }));
+  if (eintraege && Object.hasOwn(eintraege, traeger ?? "")) return ansichtAnlagen({ seite, pfad, iso, traeger, kennung: rest[0], eintrag: eintraege[traeger], name: namen[traeger], wriStand: andere.wri_stand });
+  const ohneFossil = eintraege ? ohneFossilKarte(iso, eintraege, namen, andere.wri_stand) : null;
+  if (!werke.laender[iso]) {
+    return seite(`${t("Rechner", "Calculator")}: ${landName(iso)}`, t(`Für ${landName(iso)} sind keine fossilen Kraftwerke erfasst.`, `No fossil power plants are recorded for ${landName(iso)}.`), ohneFossil, kennzahlenLink());
+  }
+  if (!Object.hasOwn(fossile, traeger ?? "")) {
+    const zeilen = Object.entries(fossile).map(([q, [anzahl, gwh, kt]]) => ({ name: `${namen[q]} (${zahl(anzahl, 0)})`, ziel: `#/rechner/${iso}/${q}`, farbe: farbe(q), gwh, kt })).sort((a, b) => b.kt - a.kt);
     return seite(`${t("Rechner", "Calculator")}: ${landName(iso)}`, t("Energieträger anklicken, um die einzelnen Kraftwerke zu sehen.", "Click a fuel to see the individual power plants."),
       ersatzKarte({ ...grund, titel: t("Wenn fossiler Strom hier ersetzt wird", "If fossil power is replaced here"), ...summeVon(zeilen) }),
       ebenenKarte({ id: "ebene", titel: t("Fossile Kraftwerke nach Energieträger", "Fossil power plants by fuel"), unter: t(`CO₂-Äquivalente ${jahr}, in Klammern die Zahl der Kraftwerke. Zum Hineinklicken.`, `CO₂ equivalents in ${jahr}, number of plants in brackets. Click to go deeper.`), zeilen, jahr }),
+      ohneFossil,
       iso === "DEU" ? el("section", { class: "karteikarte" }, el("h2", { text: t("Stunde für Stunde", "Hour by hour") }), el("p", { text: t("Was passiert bei mehr Wind und Sonne in jeder einzelnen Stunde des Jahres? Vom Jahr über Monat und Tag bis zur Stunde.", "What happens with more wind and sun in every single hour of the year? From year to month, day and hour.") }), el("a", { class: "haupt", href: "#/rechner/DEU/stunden", text: t("Stunden öffnen", "Open hours") })) : null,
-      el("p", {}, el("a", { href: `#/${iso}`, text: t(`Alle Kennzahlen: ${landName(iso)}`, `All indicators: ${landName(iso)}`) })));
+      kennzahlenLink());
   }
 
   pfad.push([namen[traeger], `#/rechner/${iso}/${traeger}`]);

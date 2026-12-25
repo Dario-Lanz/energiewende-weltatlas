@@ -9,6 +9,9 @@ const EWA = {
   ],
 };
 
+// Jahresverbrauch eines Zwei-Personen-Haushalts in Deutschland, zugleich Startwert von „Mein Einfluss“.
+const HAUSHALT_KWH = 3470;
+
 const t = (de, en) => (EWA.sprache === "de" ? de : en);
 const keineDaten = () => t("keine Daten", "no data");
 
@@ -51,7 +54,8 @@ function laenderSortiert() {
 function hole(pfad) {
   if (window.EINGEBETTET) return Promise.resolve(window.EINGEBETTET[pfad]);
   if (!EWA.speicher.has(pfad)) {
-    const abruf = fetch(`daten/${pfad}`).then((a) => {
+    // „no-cache“ fragt nach, ob sich die Datei geändert hat, und lädt sie nur dann neu.
+    const abruf = fetch(`daten/${pfad}`, { cache: "no-cache" }).then((a) => {
       if (!a.ok) throw new Error(`${pfad}: HTTP ${a.status}`);
       return a.json();
     });
@@ -134,7 +138,7 @@ function ladeHerunter(name, zeilen) {
   // Texte mit Formelzeichen am Anfang würde eine Tabellenkalkulation sonst ausführen.
   // Tabellenprogramme erwarten auf Deutsch Dezimalkomma und Semikolon, auf Englisch Punkt und Komma.
   const trenner = t(";", ","), alsText = (w) => (typeof w === "number" ? String(w).replace(".", t(",", ".")) : String(w ?? ""));
-  const sicher = (w) => (typeof w === "string" && /^[=+@-]/.test(w) ? `'${w}` : w);
+  const sicher = (w) => (typeof w === "string" && /^[=+@\t\r-]/.test(w) ? `'${w}` : w);
   const zelle = (roh, w = alsText(sicher(roh))) => (w.includes(trenner) || /["\n]/.test(w) ? `"${w.replaceAll('"', '""')}"` : w);
   const inhalt = "\ufeff" + zeilen.map((z) => z.map((w) => zelle(w)).join(trenner)).join("\r\n");
   const adresse = URL.createObjectURL(new Blob([inhalt], { type: "text/csv;charset=utf-8" }));

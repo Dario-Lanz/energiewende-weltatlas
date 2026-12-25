@@ -1,6 +1,7 @@
 // Startseite: Ziel des Weltatlas, drei Schritte dorthin und die Anwendungshilfe.
 "use strict";
 // Das gewählte Land gilt, bis die Seite geschlossen wird, damit alle drei Schritte beim selben Land bleiben.
+const LADEHINWEIS_NACH_MS = 400;
 const START = { land: "DEU" };
 
 // Kurze Antwort für das gewählte Land: ein Satz und ein Balken von 0 bis 100.
@@ -23,6 +24,7 @@ function hilfeListe(iso) {
   return [
     ["#/karte", t("alle Länder auf einer Karte sehen", "see all countries on a map")],
     ["#/kraftwerke", t("sehen, wo Kraftwerke stehen", "see where power plants are")],
+    ["#/handel", t("sehen, welches Land Strom einkauft und welches verkauft", "see which countries buy electricity and which sell it")],
     ["#/vergleich", t("Länder miteinander vergleichen", "compare countries")],
     [`#/rechner/${iso}`, t("ausrechnen, was Wind und Sonne ersetzen können", "work out what wind and sun can replace")],
     ["#/erde", t("wissen, wie es der Erde geht", "know how the Earth is doing")],
@@ -59,7 +61,6 @@ async function ansichtStart(ziel) {
     // Wer schnell umschaltet, soll nicht die Antwort des vorigen Landes sehen.
     if (feld().value !== iso) return;
     const hatStrom = Boolean(letzterWert(land.reihen.ee_anteil));
-    START.land = iso;
     fuelle(bereich, el("section", { class: "karteikarte", id: "kurzantwort", "aria-live": "polite" }, kurzantwort(iso, land.reihen.ee_anteil), !hatStrom ? null : el("div", { class: "kartenfuss" }, el("span", { text: `${t("Quelle", "Source")}: Ember` }), quellenknopf(() => zeigeQuelle(t("Erneuerbare am Strom", "Renewables in electricity"), t("Anteil erneuerbarer Quellen an der Stromerzeugung, gerundet.", "Share of renewable sources in electricity generation, rounded."), ["ember"], letzterWert(land.reihen.ee_anteil)?.[0])))),
       el("ol", { class: "schritte" },
         schrittkarte(1, "blitz", t("Wo stehen wir?", "Where do we stand?"), hatStrom ? t(`${landName(iso)}: Strom, CO₂ und Ausbau in Bildern.`, `${landName(iso)}: electricity, CO₂ and expansion in pictures.`) : t(`${landName(iso)}: alles, wozu Daten vorliegen.`, `${landName(iso)}: everything for which data exist.`), `#/${iso}`, t("Lage ansehen", "See the situation")),
@@ -68,10 +69,13 @@ async function ansichtStart(ziel) {
       anwendungshilfe(iso));
   };
   const wechsle = async (iso) => {
+    START.land = iso;
+    // Dauert das Laden, sollen unter dem neuen Namen nicht die Zahlen des alten Landes stehen.
+    const warten = setTimeout(() => { if (feld().value === iso) fuelle(bereich, el("p", { class: "karteikarte", role: "status", text: t(`${landName(iso)} wird geladen …`, `Loading ${landName(iso)} …`) })); }, LADEHINWEIS_NACH_MS);
     try { await zeigeLand(iso); } catch (fehler) {
       console.error(fehler);
       if (feld().value === iso) fuelle(bereich, el("section", { class: "karteikarte", role: "alert" }, el("p", { text: t(`Die Daten für ${landName(iso)} konnten nicht geladen werden. Bitte die Verbindung prüfen.`, `The data for ${landName(iso)} could not be loaded. Please check the connection.`) }), el("button", { type: "button", class: "haupt", text: t("Neu laden", "Reload"), onclick: () => wechsle(iso) })));
-    }
+    } finally { clearTimeout(warten); }
   };
   const wahl = auswahl(t("Land wählen", "Choose country"), laenderSortiert().map((i) => [i, landName(i)]), START.land, wechsle, "startland");
   fuelle(ziel, el("div", { class: "landkopf" }, el("div", {}, el("h1", { text: t("Wie weit ist die Energiewende?", "How far along is the energy transition?") }),

@@ -1,4 +1,4 @@
-// Studien je Land: aktuelle Liste und Archiv, erneuert im Abstand von drei Monaten.
+// Studien je Land: aktuelle Liste und Archiv, gefüllt von pipeline/studien.py.
 "use strict";
 const STUDIEN_ALT_AB_TAGE = 120;
 

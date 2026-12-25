@@ -6,7 +6,7 @@
 
 Interaktive Seite zum Stand der Energiewende in 231 Ländern und Gebieten: Strommix, CO₂, Ausbau von Wind und Solar, Weltkarte, Vergleich, Rangliste und eine Vertiefung für Deutschland. Der Rechner führt vom Groben ins Feine: Welt, Land, Energieträger, einzelnes Kraftwerk. Für Deutschland geht er zusätzlich vom Jahr bis zur einzelnen Stunde.
 
-Außerdem: eine Karte mit über 22.000 Kraftwerken, Lösungswege je Land, ein Rechner für den eigenen Einfluss, ein druckbares Lagebild für Entscheidende und neue Studien je Land mit Archiv. Auf Deutsch und Englisch, für Handy, Tablet und Rechner.
+Außerdem: eine Karte mit über 29.000 Kraftwerken, Einzelseiten bis zur kleinen Anlage, eine Übersicht zum Stromhandel, Lösungswege je Land, ein Rechner für den eigenen Einfluss, ein druckbares Lagebild für Entscheidende und neue Studien je Land mit Archiv. Auf Deutsch und Englisch, für Handy, Tablet und Rechner.
 
 Jede Zahl nennt Quelle, Lizenz und Abrufdatum. Die Seite lädt nichts von fremden Servern nach, setzt keine Cookies und misst keine Besuche.
 
