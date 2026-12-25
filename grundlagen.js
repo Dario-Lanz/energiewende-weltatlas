@@ -126,6 +126,18 @@ function datumText(iso) {
 // Der Urheber gilt für Gestaltung und Programm. Die Daten gehören den jeweiligen Quellen.
 const URHEBER = "© 2026 Dario Lanz";
 const urheberText = () => `${URHEBER}. ${t("Die Daten stammen von den genannten Quellen und stehen unter deren Lizenzen.", "The data come from the sources named and are subject to their licences.")}`;
+// Ab diesem Alter sagt die Seite selbst, dass Angaben überholt sein können.
+const ALT_AB_TAGE = 180;
+const alterTage = (iso) => (Date.now() - Date.parse(iso)) / 86400000;
+const abrufVon = (id) => EWA.index.quellen[id].geprueft ?? EWA.index.abruf;
+// Datum des letzten Laufs und, falls einzelne Quellen älter sind, das älteste davon.
+function datenstand() {
+  const alt = Object.values(EWA.index.quellen).filter((q) => q.veraltet).map((q) => q.geprueft).sort()[0];
+  const satz = alt
+    ? t(`Daten zuletzt erneuert am ${datumText(EWA.index.abruf)}. Einzelne Quellen sind älter, die älteste vom ${datumText(alt)}.`, `Data last renewed on ${datumText(EWA.index.abruf)}. Some sources are older, the oldest from ${datumText(alt)}.`)
+    : t(`Daten abgerufen am ${datumText(EWA.index.abruf)}.`, `Data retrieved on ${datumText(EWA.index.abruf)}.`);
+  return alterTage(alt ?? EWA.index.abruf) > ALT_AB_TAGE ? `${satz} ${t("Heutige Werte können abweichen.", "Today's values may differ.")}` : satz;
+}
 const externerLink = (url, text) => el("a", { href: url, rel: "noopener", target: "_blank", text });
 const quellenknopf = (beiKlick) => el("button", { type: "button", text: t("Quelle und Lizenz", "Source and licence"), onclick: beiKlick });
 
@@ -135,7 +147,7 @@ function quellenAngaben(id) {
     el("dt", { text: t("Quelle", "Source") }), el("dd", {}, externerLink(q.url, q.name)),
     el("dt", { text: t("Lizenz", "Licence") }), el("dd", {}, externerLink(q.lizenz_url, q.lizenz), q.lizenz_beleg ? " · " : null, q.lizenz_beleg ? externerLink(q.lizenz_beleg, t("Nachweis", "Proof")) : null),
     el("dt", { text: t("Quellenangabe", "Attribution") }), el("dd", { text: q.nennung }),
-    el("dt", { text: t("Abgerufen am", "Retrieved") }), el("dd", { text: datumText(q.geprueft ?? EWA.index.abruf) }));
+    el("dt", { text: t("Abgerufen am", "Retrieved") }), el("dd", { text: `${datumText(abrufVon(id))}${q.veraltet ? t(", seitdem nicht erneuert", ", not renewed since") : ""}` }));
 }
 
 function zeigeQuelle(titel, erklaerung, quellen, stand) {
@@ -183,7 +195,7 @@ function karteikarte({ titel, unter, id, zeichne, tabelle, quellen, stand, notiz
       tabellenknopf,
       el("button", { type: "button", text: "CSV", onclick: () => {
         const [k, z] = tabelle(), feld = (f) => quellen.map((q) => EWA.index.quellen[q][f]).join(" | ");
-        const herkunft = [...["name", "url", "lizenz", "lizenz_url", "nennung"].map(feld), EWA.index.abruf];
+        const herkunft = [...["name", "url", "lizenz", "lizenz_url", "nennung"].map(feld), [...new Set(quellen.map(abrufVon))].join(" | ")];
         ladeHerunter(id || "daten", [[...k, "Quelle", "Quelladresse", "Lizenz", "Lizenzadresse", "Quellenangabe", "Abrufdatum"], ...z.map((r) => [...r, ...herkunft])]);
       } }),
       quellenknopf(() => zeigeQuelle(titel, unter, quellen, stand))));

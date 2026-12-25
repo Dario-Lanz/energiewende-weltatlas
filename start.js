@@ -44,7 +44,7 @@ function rahmenBeschriften(teil) {
   sprache.lang = t("en", "de");
   schema.textContent = dunkel ? t("Hell", "Light") : t("Dunkel", "Dark");
   document.getElementById("sprung").textContent = t("Zum Inhalt", "Skip to content");
-  fuelle(document.getElementById("fuss"), el("p", {}, `${t("Daten abgerufen am", "Data retrieved on")} ${datumText(EWA.index.abruf)}. `, el("a", { href: "#/daten", text: t("Alle Quellen und Lizenzen", "All sources and licences") }), `. ${t("Kein Tracking.", "No tracking.")}`), el("p", { class: "urheber", text: urheberText() }));
+  fuelle(document.getElementById("fuss"), el("p", {}, `${datenstand()} `, el("a", { href: "#/daten", text: t("Alle Quellen und Lizenzen", "All sources and licences") }), `. ${t("Kein Tracking.", "No tracking.")}`), el("p", { class: "urheber", text: urheberText() }));
 }
 
 function wechsleAnsicht() {

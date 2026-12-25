@@ -11,13 +11,13 @@ const WEITERE_ZEILEN = 100;
 const leistungText = (mw) => (mw >= 10_000 ? `${zahl(mw / 1000, 1)}\u00a0GW` : `${zahl(mw, Number.isInteger(mw) || mw >= 100 ? 0 : 1)}\u00a0MW`);
 // Ohne Namen, etwa bei kleinen Solaranlagen zum Schutz von Privatpersonen, beschreibt sich die Anlage selbst.
 const anlagenName = (name, traeger, mw, baujahr) => name ?? [t(...ANLAGE_ART[traeger]), leistungText(mw), baujahr].filter(Boolean).join(", ");
-const anlagenStand = (quelle, wriStand) => (quelle === "wri" ? wriStand : datumText(EWA.index.abruf));
+const anlagenStand = (quelle, wriStand) => (quelle === "wri" ? wriStand : datumText(abrufVon("ppm")));
 
 // Sagt je nach Liste, was fehlen kann.
 function lueckenText(quelle, wriStand) {
   const liste = quelle === "wri"
     ? t(`Liste des World Resources Institute, Stand ${wriStand}, nicht mehr gepflegt: Neuere Anlagen fehlen, inzwischen geschlossene können noch enthalten sein, ebenso einzelne Pumpspeicher.`, `List of the World Resources Institute, as of ${wriStand}, no longer maintained: newer plants are missing, plants closed since may still be included, as may some pumped storage plants.`)
-    : t(`Liste von powerplantmatching, abgerufen am ${datumText(EWA.index.abruf)}: Sie führt mehrere Quellen zusammen, neue Anlagen können fehlen, stillgelegte noch und für dieses Jahr geplante schon enthalten sein. Pumpspeicher sind ausgenommen.`, `List from powerplantmatching, retrieved on ${datumText(EWA.index.abruf)}: it merges several sources, new plants may be missing, closed ones and plants planned for this year may be included. Pumped storage is excluded.`);
+    : t(`Liste von powerplantmatching, abgerufen am ${datumText(abrufVon("ppm"))}: Sie führt mehrere Quellen zusammen, neue Anlagen können fehlen, stillgelegte noch und für dieses Jahr geplante schon enthalten sein. Pumpspeicher sind ausgenommen.`, `List from powerplantmatching, retrieved on ${datumText(abrufVon("ppm"))}: it merges several sources, new plants may be missing, closed ones and plants planned for this year may be included. Pumped storage is excluded.`);
   return `${liste} ${t("Anlagen unter 1 MW, etwa Solardächer, sind nicht enthalten.", "Plants below 1 MW, such as solar roofs, are not included.")}`;
 }
 
