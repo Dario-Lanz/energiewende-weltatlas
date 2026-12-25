@@ -1,0 +1,73 @@
+﻿Energiewende-Weltatlas: Quellen und Lizenzen der Daten in diesem Ordner. Werte wurden gerundet, umgerechnet und zusammengeführt.
+
+Ember, Yearly Electricity Data
+Adresse: https://ember-energy.org/data/yearly-electricity-data/
+Lizenz: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/deed.de
+Quellenangabe: Ember, CC BY 4.0, eigene Aufbereitung
+Abgerufen: 2026-12-25
+
+Global Carbon Project, fossile CO₂-Emissionen (Andrew und Peters), Ausgabe 2026v11
+Adresse: https://zenodo.org/records/23667912
+Lizenz: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/deed.de
+Quellenangabe: Global Carbon Project (Andrew und Peters), CC BY 4.0, eigene Aufbereitung
+Abgerufen: 2026-12-25
+
+Weltbank, World Development Indicators
+Adresse: https://datacatalog.worldbank.org/search/dataset/0037712/World-Development-Indicators
+Lizenz: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/deed.de
+Quellenangabe: Weltbank, World Development Indicators, CC BY 4.0, eigene Aufbereitung
+Abgerufen: 2026-12-25
+
+Bundesnetzagentur, Ausschreibungen Wind an Land
+Adresse: https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/Ausschreibungen/Wind_Onshore/BeendeteAusschreibungen/start.html
+Lizenz: Datenlizenz Deutschland, Namensnennung 2.0, https://www.govdata.de/dl-de/by-2-0
+Quellenangabe: Bundesnetzagentur, dl-de/by-2-0, Daten verändert
+Abgerufen: 2026-12-25
+
+Bundesnetzagentur, Ausschreibungen Solaranlagen erstes Segment
+Adresse: https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/Ausschreibungen/Solaranlagen1/BeendeteAusschreibungen/start.html
+Lizenz: Datenlizenz Deutschland, Namensnennung 2.0, https://www.govdata.de/dl-de/by-2-0
+Quellenangabe: Bundesnetzagentur, dl-de/by-2-0, Daten verändert
+Abgerufen: 2026-12-25
+
+Bundesnetzagentur, Netzengpassmanagement, Tabellen Q4 2023
+Adresse: https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/Versorgungssicherheit/Netzengpassmanagement/start.html
+Lizenz: Datenlizenz Deutschland, Namensnennung 2.0, https://www.govdata.de/dl-de/by-2-0
+Quellenangabe: Bundesnetzagentur, dl-de/by-2-0, Daten verändert
+Abgerufen: 2026-12-25
+
+Bundesnetzagentur, EE-Statistik aus dem Marktstammdatenregister
+Adresse: https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/ErneuerbareEnergien/EE-Statistik/start.html
+Lizenz: Datenlizenz Deutschland, Namensnennung 2.0, https://www.govdata.de/dl-de/by-2-0
+Quellenangabe: Bundesnetzagentur, dl-de/by-2-0, Daten verändert
+Abgerufen: 2026-12-25
+
+Bundesnetzagentur, SMARD, Marktdaten
+Adresse: https://www.smard.de/home/marktdaten
+Lizenz: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/deed.de
+Quellenangabe: Bundesnetzagentur | SMARD.de, CC BY 4.0, eigene Aufbereitung
+Abgerufen: 2026-12-25
+
+Climate TRACE, Kraftwerke
+Adresse: https://climatetrace.org/data
+Lizenz: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/deed.de
+Quellenangabe: Climate TRACE, CC BY 4.0, Auswahl und eigene Aufbereitung
+Abgerufen: 2026-12-25
+
+Ausbau- und Klimaziele: EEG 2023 §§ 1 und 4, WindSeeG § 1, KSG § 3
+Adresse: https://www.gesetze-im-internet.de/eeg_2014/__4.html
+Lizenz: Amtliches Werk, gemeinfrei nach § 5 UrhG, https://www.gesetze-im-internet.de/urhg/__5.html
+Quellenangabe: Bundesrecht, gesetze-im-internet.de
+Abgerufen: 2026-12-25
+
+Natural Earth, Ländergrenzen 1:50 Mio.
+Adresse: https://www.naturalearthdata.com/
+Lizenz: Gemeinfrei, https://www.naturalearthdata.com/about/terms-of-use/
+Quellenangabe: Natural Earth
+Abgerufen: 2026-12-25
+
+NOAA Global Monitoring Laboratory, CO₂-Gehalt der Luft, globales Jahresmittel
+Adresse: https://gml.noaa.gov/ccgg/trends/global.html
+Lizenz: Frei verfügbar laut Dateikopf, Quellenangabe erbeten, https://gml.noaa.gov/webdata/ccgg/trends/co2/co2_annmean_gl.txt
+Quellenangabe: NOAA GML, doi.org/10.15138/9N0H-ZH07
+Abgerufen: 2026-12-25

@@ -10,15 +10,16 @@ const EWA = {
 };
 
 const t = (de, en) => (EWA.sprache === "de" ? de : en);
+const keineDaten = () => t("keine Daten", "no data");
 
 function zahl(wert, stellen = 1) {
-  if (wert === null || wert === undefined || Number.isNaN(wert)) return t("keine Daten", "no data");
+  if (wert === null || wert === undefined || Number.isNaN(wert)) return keineDaten();
   return new Intl.NumberFormat(EWA.sprache, { minimumFractionDigits: stellen, maximumFractionDigits: stellen }).format(wert);
 }
 
 // Große Werte ohne, kleine mit mehr Nachkommastellen, damit kleine Länder nicht als 0 erscheinen.
 function wertText(wert, k) {
-  if (wert === null || wert === undefined) return t("keine Daten", "no data");
+  if (wert === null || wert === undefined) return keineDaten();
   const klein = Math.abs(wert) > 0 && Math.abs(wert) < 1;
   return `${zahl(wert, klein ? Math.max(k.stellen, 2) : k.stellen)}\u00a0${einheit(k)}`;
 }
@@ -26,11 +27,20 @@ function wertText(wert, k) {
 const einheit = (k) => (k.einheit === "kg ÖE" ? t("kg ÖE", "kg oe") : k.einheit);
 const kennzahl = (id) => EWA.index.kennzahlen.find((k) => k.id === id);
 const kName = (k) => k[EWA.sprache];
+const kInfo = (k) => k[`info_${EWA.sprache}`];
+const quellenVon = (k) => [k.quelle, k.quelle2].filter(Boolean);
 const landName = (iso) => EWA.index.laender[iso]?.[EWA.sprache] ?? iso;
 const istAggregat = (iso) => iso === "WLD" || iso === "EUU";
 const farbe = (name) => `var(--${name.replaceAll("_", "-")})`;
 const letzterWert = (reihe) => (reihe?.length ? reihe[reihe.length - 1] : null);
 const wertImJahr = (reihe, jahr) => reihe?.find((p) => p[0] === jahr)?.[1] ?? null;
+
+// Jüngstes Jahr, in dem fast alle Länder gemeldet haben.
+function juengstesVollesJahr(jahre) {
+  const liste = Object.keys(jahre).map(Number);
+  const meiste = Math.max(...liste.map((j) => Object.keys(jahre[j]).length));
+  return liste.filter((j) => Object.keys(jahre[j]).length >= meiste * 0.9).at(-1);
+}
 
 function laenderSortiert() {
   const namen = Object.keys(EWA.index.laender).filter((i) => !istAggregat(i));
@@ -66,6 +76,11 @@ function el(name, eigenschaften = {}, ...kinder) {
   return knoten;
 }
 
+// Tauscht den Inhalt aus. Leere Teile fallen weg, sonst schriebe der Browser "null" auf die Seite.
+function fuelle(ziel, ...teile) {
+  ziel.replaceChildren(...teile.flat().filter((k) => k !== null && k !== undefined));
+}
+
 function auswahl(beschriftung, optionen, aktuell, beiWahl, id) {
   const feld = el("select", { id, onchange: (e) => beiWahl(e.target.value) }, optionen.map(([wert, name]) => el("option", { value: wert, text: name, selected: wert === aktuell })));
   return el("label", { class: "feld" }, el("span", { text: beschriftung }), feld);
@@ -90,18 +105,21 @@ function datumText(iso) {
   return new Intl.DateTimeFormat(EWA.sprache, { dateStyle: "medium", timeZone: "UTC" }).format(new Date(`${iso}T00:00:00Z`));
 }
 
+const externerLink = (url, text) => el("a", { href: url, rel: "noopener", target: "_blank", text });
+const quellenknopf = (beiKlick) => el("button", { type: "button", text: t("Quelle und Lizenz", "Source and licence"), onclick: beiKlick });
+
 function quellenAngaben(id) {
   const q = EWA.index.quellen[id];
   return el("dl", { class: "angaben" },
-    el("dt", { text: t("Quelle", "Source") }), el("dd", {}, el("a", { href: q.url, rel: "noopener", target: "_blank", text: q.name })),
-    el("dt", { text: t("Lizenz", "Licence") }), el("dd", {}, el("a", { href: q.lizenz_url, rel: "noopener", target: "_blank", text: q.lizenz })),
+    el("dt", { text: t("Quelle", "Source") }), el("dd", {}, externerLink(q.url, q.name)),
+    el("dt", { text: t("Lizenz", "Licence") }), el("dd", {}, externerLink(q.lizenz_url, q.lizenz), q.lizenz_beleg ? " · " : null, q.lizenz_beleg ? externerLink(q.lizenz_beleg, t("Nachweis", "Proof")) : null),
     el("dt", { text: t("Quellenangabe", "Attribution") }), el("dd", { text: q.nennung }),
     el("dt", { text: t("Abgerufen am", "Retrieved") }), el("dd", { text: datumText(q.geprueft ?? EWA.index.abruf) }));
 }
 
 function zeigeQuelle(titel, erklaerung, quellen, stand) {
   const fenster = document.getElementById("quellenfenster");
-  fenster.replaceChildren(
+  fuelle(fenster, 
     el("h2", { id: "quellentitel", text: titel }), erklaerung ? el("p", { text: erklaerung }) : null,
     stand ? el("p", { class: "stand", text: `${t("Datenstand", "Data as of")}: ${stand}` }) : null,
     ...quellen.map(quellenAngaben),
@@ -129,7 +147,7 @@ function karteikarte({ titel, unter, id, zeichne, tabelle, quellen, stand, notiz
   const tabellenflaeche = el("div", { hidden: true });
   const tabellenknopf = el("button", { type: "button", "aria-expanded": "false", text: t("Tabelle", "Table"), onclick: () => {
     const zeigen = tabellenflaeche.hidden;
-    if (zeigen) tabellenflaeche.replaceChildren(datentabelle(...tabelle()));
+    if (zeigen) fuelle(tabellenflaeche, datentabelle(...tabelle()));
     tabellenflaeche.hidden = !zeigen;
     tabellenknopf.setAttribute("aria-expanded", String(zeigen));
   } });
@@ -138,9 +156,13 @@ function karteikarte({ titel, unter, id, zeichne, tabelle, quellen, stand, notiz
     flaeche, notiz ? el("p", { class: "notiz", text: notiz }) : null, tabellenflaeche,
     el("div", { class: "kartenfuss" }, el("span", { text: `${t("Quelle", "Source")}: ${quellen.map((q) => EWA.index.quellen[q].name.split(",")[0]).join(", ")}` }),
       tabellenknopf,
-      el("button", { type: "button", text: "CSV", onclick: () => { const [k, z] = tabelle(); ladeHerunter(`${id || "daten"}`, [[...k, "Quelle", "Lizenz", "Abrufdatum"], ...z.map((r) => [...r, quellen.map((q) => EWA.index.quellen[q].name).join(" | "), quellen.map((q) => EWA.index.quellen[q].lizenz).join(" | "), EWA.index.abruf])]); } }),
-      el("button", { type: "button", text: t("Quelle und Lizenz", "Source and licence"), onclick: () => zeigeQuelle(titel, unter, quellen, stand) })));
-  kasten.neuZeichnen = () => { zeichne(flaeche); if (!tabellenflaeche.hidden) tabellenflaeche.replaceChildren(datentabelle(...tabelle())); };
+      el("button", { type: "button", text: "CSV", onclick: () => {
+        const [k, z] = tabelle(), feld = (f) => quellen.map((q) => EWA.index.quellen[q][f]).join(" | ");
+        const herkunft = [...["name", "url", "lizenz", "lizenz_url", "nennung"].map(feld), EWA.index.abruf];
+        ladeHerunter(id || "daten", [[...k, "Quelle", "Quelladresse", "Lizenz", "Lizenzadresse", "Quellenangabe", "Abrufdatum"], ...z.map((r) => [...r, ...herkunft])]);
+      } }),
+      quellenknopf(() => zeigeQuelle(titel, unter, quellen, stand))));
+  kasten.neuZeichnen = () => { zeichne(flaeche); if (!tabellenflaeche.hidden) fuelle(tabellenflaeche, datentabelle(...tabelle())); };
   requestAnimationFrame(kasten.neuZeichnen);
   return kasten;
 }

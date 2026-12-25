@@ -110,6 +110,7 @@ input[type="range"] { width: 100%; min-height: 36px; accent-color: var(--akzent)
 
 .balkenliste { list-style: none; margin: 0; padding: 0; display: grid; gap: .3rem; font-size: .92rem; }
 .balkenliste li { display: grid; grid-template-columns: minmax(7rem, 13rem) 1fr minmax(6.5rem, auto); gap: .7rem; align-items: center; min-height: 26px; }
+.balkenliste li { position: relative; } .balkenliste a::after { content: ""; position: absolute; inset: 0; } .balkenliste li:has(a):hover { background: var(--sanft); }
 .balkenliste b { font-weight: 550; text-align: right; font-variant-numeric: tabular-nums; }
 .balkenliste .hervor { background: var(--sanft); border-radius: 4px; }
 .balken { display: flex; gap: 2px; height: 14px; } .balken i { border-radius: 0 3px 3px 0; min-width: 1px; }
@@ -120,6 +121,13 @@ input[type="range"] { width: 100%; min-height: 36px; accent-color: var(--akzent)
 .rechnerraster { display: grid; grid-template-columns: 1fr 1.3fr; gap: 1.5rem; align-items: center; }
 .ergebnis p { display: grid; grid-template-columns: 8.5rem 1fr; gap: 1rem; margin: .5rem 0; align-items: baseline; } .ergebnis strong { font-size: 1.45rem; text-align: right; white-space: nowrap; }
 .grosssatz { font-size: 1.15rem; max-width: 60ch; } .grosssatz strong { font-size: 1.7rem; }
+.brotkrumen { display: block; overflow: visible; margin: 0 0 .8rem; font-size: .95rem; } .brotkrumen ol { display: flex; flex-wrap: wrap; align-items: center; list-style: none; margin: 0; padding: 0; }
+.brotkrumen li { display: inline-flex; align-items: center; } .brotkrumen li + li::before { content: "›"; color: var(--text-2); margin: 0 .15rem; }
+.brotkrumen a, .brotkrumen span { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .4rem; color: var(--akzent); } .brotkrumen span { color: var(--text); font-weight: 600; }
+summary::before { content: "▸"; margin-right: .5rem; } [open] > summary::before { content: "▾"; }
+summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--akzent); font-weight: 600; }
+.annahmen { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: 0 1rem; align-items: end; }
+input[type="number"], input[type="search"] { width: 100%; min-height: 44px; padding: .4rem .7rem; border: 1px solid var(--rand); border-radius: 6px; background: var(--flaeche-1); font-size: 1rem; }
 .marken { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; }
 .marke-land { display: inline-flex; align-items: center; gap: .45rem; border: 1px solid var(--rand); background: var(--flaeche-1); border-radius: 6px; padding: 0 0 0 .7rem; }
 .marke-land i { width: 12px; height: 12px; border-radius: 3px; } .marke-land button { border: 0; background: none; width: 44px; height: 44px; font-size: 1.2rem; }
@@ -142,6 +150,7 @@ dialog { border: 1px solid var(--rand); border-radius: 12px; background: var(--f
   .schalter { margin-left: auto; } .marke { font-size: .98rem; }
   .kacheln, .kacheln.vier { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; } .kachel { padding: .7rem; }
   .kachelname { hyphens: auto; } .zielraster { grid-template-columns: 1fr; }
+  .balkenliste li:has(a) { min-height: 44px; }
   .balkenliste li { grid-template-columns: 1fr auto; gap: 0 .6rem; } .balken { grid-row: 2; grid-column: 1 / -1; height: 9px; }
   .ergebnis p { grid-template-columns: 1fr; gap: 0; } .ergebnis strong { text-align: left; }
   .weltkarte { min-width: 640px; } .kartenrahmen { overflow-x: auto; } .wischhinweis { display: block; }

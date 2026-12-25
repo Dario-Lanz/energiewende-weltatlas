@@ -1,6 +1,6 @@
 // Startet die Seite: Navigation, Direktlinks, Sprache und Farbschema.
 "use strict";
-const ANSICHTEN = { karte: ansichtKarte, erde: ansichtErde, vergleich: ansichtVergleich, rangliste: ansichtRangliste, daten: ansichtDaten };
+const ANSICHTEN = { karte: ansichtKarte, erde: ansichtErde, vergleich: ansichtVergleich, rangliste: ansichtRangliste, daten: ansichtDaten, rechner: ansichtRechner };
 let laufendeAnsicht = 0;
 
 function merke(schluessel, wert) {
@@ -13,16 +13,16 @@ function erinnere(schluessel) {
 
 function rahmenBeschriften(teil) {
   document.documentElement.lang = EWA.sprache;
-  const punkte = [["DEU", "#/DEU", t("Länder", "Countries")], ["karte", "#/karte", t("Karte", "Map")], ["erde", "#/erde", t("Erde", "Earth")], ["vergleich", "#/vergleich", t("Vergleich", "Compare")], ["rangliste", "#/rangliste", t("Rangliste", "Ranking")], ["daten", "#/daten", t("Quellen", "Sources")]];
+  const punkte = [["DEU", "#/DEU", t("Länder", "Countries")], ["karte", "#/karte", t("Karte", "Map")], ["erde", "#/erde", t("Erde", "Earth")], ["rechner", "#/rechner", t("Rechner", "Calculator")], ["vergleich", "#/vergleich", t("Vergleich", "Compare")], ["rangliste", "#/rangliste", t("Rangliste", "Ranking")], ["daten", "#/daten", t("Quellen", "Sources")]];
   const aktiv = ANSICHTEN[teil] ? teil : "DEU";
-  document.getElementById("navigation").replaceChildren(...punkte.map(([id, ziel, name]) => el("a", { href: ziel, "aria-current": id === aktiv ? "page" : null, text: name })));
+  fuelle(document.getElementById("navigation"), ...punkte.map(([id, ziel, name]) => el("a", { href: ziel, "aria-current": id === aktiv ? "page" : null, text: name })));
   const dunkel = getComputedStyle(document.documentElement).colorScheme.includes("dark");
   const sprache = document.getElementById("sprache"), schema = document.getElementById("farbschema");
   sprache.textContent = t("English", "Deutsch");
   sprache.lang = t("en", "de");
   schema.textContent = dunkel ? t("Hell", "Light") : t("Dunkel", "Dark");
   document.getElementById("sprung").textContent = t("Zum Inhalt", "Skip to content");
-  document.getElementById("fuss").replaceChildren(el("p", {}, `${t("Daten abgerufen am", "Data retrieved on")} ${datumText(EWA.index.abruf)}. `, el("a", { href: "#/daten", text: t("Alle Quellen und Lizenzen", "All sources and licences") }), `. ${t("Kein Tracking.", "No tracking.")}`));
+  fuelle(document.getElementById("fuss"), el("p", {}, `${t("Daten abgerufen am", "Data retrieved on")} ${datumText(EWA.index.abruf)}. `, el("a", { href: "#/daten", text: t("Alle Quellen und Lizenzen", "All sources and licences") }), `. ${t("Kein Tracking.", "No tracking.")}`));
 }
 
 async function zeige(fokus) {
@@ -44,13 +44,13 @@ async function zeige(fokus) {
   try {
     if (Object.hasOwn(ANSICHTEN, erster)) await ANSICHTEN[erster](flaeche, ...rest);
     else if (Object.hasOwn(EWA.index.laender, iso)) await ansichtLand(flaeche, iso);
-    else flaeche.replaceChildren(el("h1", { text: t("Nicht gefunden", "Not found") }), el("p", {}, t("Diese Adresse gibt es nicht. ", "This address does not exist. "), el("a", { href: "#/DEU", text: t("Zu Deutschland", "Go to Germany") })));
+    else fuelle(flaeche, el("h1", { text: t("Nicht gefunden", "Not found") }), el("p", {}, t("Diese Adresse gibt es nicht. ", "This address does not exist. "), el("a", { href: "#/DEU", text: t("Zu Deutschland", "Go to Germany") })));
   } catch (fehler) {
     console.error(fehler);
-    flaeche.replaceChildren(el("h1", { text: t("Daten nicht erreichbar", "Data not available") }), el("p", { text: t("Die Daten konnten nicht geladen werden. Bitte die Verbindung prüfen und neu laden.", "The data could not be loaded. Please check the connection and reload.") }), el("button", { type: "button", class: "haupt", text: t("Neu laden", "Reload"), onclick: () => zeige() }));
+    fuelle(flaeche, el("h1", { text: t("Daten nicht erreichbar", "Data not available") }), el("p", { text: t("Die Daten konnten nicht geladen werden. Bitte die Verbindung prüfen und neu laden.", "The data could not be loaded. Please check the connection and reload.") }), el("button", { type: "button", class: "haupt", text: t("Neu laden", "Reload"), onclick: () => zeige() }));
   }
   if (nummer !== laufendeAnsicht) return;
-  ziel.replaceChildren(flaeche);
+  fuelle(ziel, flaeche);
   document.title = `${flaeche.querySelector("h1")?.textContent ?? ""} | Energiewende-Weltatlas`;
   const abschnitt = !Object.hasOwn(ANSICHTEN, erster) && rest[0] ? document.getElementById(rest[0]) : null;
   if (fokus) ziel.focus({ preventScroll: true });
@@ -63,7 +63,7 @@ async function starte() {
   EWA.sprache = erinnere("sprache") === "en" ? "en" : "de";
   try { EWA.index = await hole("index.json"); } catch (fehler) {
     console.error(fehler);
-    document.getElementById("inhalt").replaceChildren(el("p", { text: "Die Daten konnten nicht geladen werden. / The data could not be loaded." }));
+    fuelle(document.getElementById("inhalt"), el("p", { text: "Die Daten konnten nicht geladen werden. / The data could not be loaded." }));
     return;
   }
   document.getElementById("sprache").addEventListener("click", () => { EWA.sprache = EWA.sprache === "de" ? "en" : "de"; merke("sprache", EWA.sprache); zeige(); });

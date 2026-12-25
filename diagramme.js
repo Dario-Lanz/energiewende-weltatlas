@@ -18,7 +18,7 @@ function legende(reihen) {
 
 function zeigeHinweis(ereignis, titel, zeilen) {
   const kasten = document.getElementById("hinweis");
-  kasten.replaceChildren(el("strong", { text: titel }), ...zeilen.map((z) => el("div", {}, z.farbe ? el("i", { stil: { background: z.farbe } }) : null, el("span", { text: z.name }), el("b", { text: z.wert }))));
+  fuelle(kasten, el("strong", { text: titel }), ...zeilen.map((z) => el("div", {}, z.farbe ? el("i", { stil: { background: z.farbe } }) : null, el("span", { text: z.name }), el("b", { text: z.wert }))));
   kasten.hidden = false;
   const breite = kasten.offsetWidth, hoehe = kasten.offsetHeight;
   kasten.style.left = `${Math.max(8, Math.min(ereignis.x + 14, innerWidth - breite - 8))}px`;
@@ -57,7 +57,7 @@ function diagramm(flaeche, { art, x, reihen, einheit: e, stellen = 1, hoehe = 30
   else zeichneSaeulen(svg, reihen, x, px, py, band);
   if (markenlinie) svg.append(el("line", { class: "ziellinie", x1: rand.l, x2: breite - rand.r, y1: py(markenlinie.wert), y2: py(markenlinie.wert) }), el("text", { class: "achse", x: breite - rand.r, y: py(markenlinie.wert) - 5, "text-anchor": "end", text: markenlinie.text }));
   ablesehilfe(svg, { x, reihen, px, rand, h, breite, xText, e, stellen, summe: gestapelt && reihen.length > 1 && e !== "%" ? summen : null });
-  flaeche.replaceChildren(...(reihen.length > 1 ? [legende(reihen)] : []), svg);
+  fuelle(flaeche, ...(reihen.length > 1 ? [legende(reihen)] : []), svg);
 }
 
 function zeichneLinien(svg, reihen, px, py) {
@@ -104,7 +104,7 @@ function ablesehilfe(svg, { x, reihen, px, rand, h, breite, xText, e, stellen, s
     stelle = Math.max(0, Math.min(x.length - 1, i));
     faden.setAttribute("x1", px(stelle)); faden.setAttribute("x2", px(stelle)); faden.setAttribute("visibility", "visible");
     const zeilen = reihen.map((r) => ({ name: r.name, farbe: r.farbe, wert: r.werte[stelle] ?? null })).filter((z) => z.wert !== null || reihen.length < 6).reverse()
-      .map((z) => ({ ...z, wert: z.wert === null ? t("keine Daten", "no data") : `${zahl(z.wert, stellen)} ${e}` }));
+      .map((z) => ({ ...z, wert: z.wert === null ? keineDaten() :`${zahl(z.wert, stellen)} ${e}` }));
     if (summe) zeilen.push({ name: t("Summe", "Total"), wert: `${zahl(summe[stelle], stellen)} ${e}` });
     zeigeHinweis(ort, xText(x[stelle]), zeilen);
   };
@@ -140,6 +140,6 @@ function balkenliste(zeilen, max) {
   const groesster = max ?? Math.max(...zeilen.map((z) => z.teile.reduce((s, teil) => s + Math.max(0, teil.wert ?? 0), 0)), 0.0001);
   return el("ol", { class: "balkenliste" }, zeilen.map((z) => el("li", { class: z.hervor ? "hervor" : null },
     z.ziel ? el("a", { href: z.ziel, text: z.name }) : el("span", { text: z.name }),
-    el("div", { class: "balken" }, z.teile.map((teil) => el("i", { stil: { width: `${(Math.max(0, teil.wert ?? 0) / groesster) * 100}%`, background: teil.farbe } }))),
+    el("div", { class: "balken" }, z.teile.filter((teil) => teil.wert > 0).map((teil) => el("i", { stil: { width: `${(Math.max(0, teil.wert ?? 0) / groesster) * 100}%`, background: teil.farbe } }))),
     el("b", { text: z.text }))));
 }

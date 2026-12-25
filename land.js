@@ -6,12 +6,14 @@ const VERGLEICHSJAHRE = 10;
 function kachel(k, reihe) {
   const letzter = letzterWert(reihe);
   const kopf = el("span", { class: "kachelname", text: kName(k) });
-  if (!letzter) return el("div", { class: "kachel leer" }, kopf, el("strong", { text: t("keine Daten", "no data") }));
+  if (!letzter) return el("div", { class: "kachel leer" }, kopf, el("strong", { text: keineDaten() }));
   const frueher = wertImJahr(reihe, letzter[0] - VERGLEICHSJAHRE);
   let wandel = t("kein Vergleichswert", "no earlier value");
   if (frueher !== null) wandel = `${letzter[0] - VERGLEICHSJAHRE}: ${wertText(frueher, k)}`;
-  return el("button", { type: "button", class: "kachel", onclick: () => zeigeQuelle(kName(k), k[`info_${EWA.sprache}`], [k.quelle, k.quelle2].filter(Boolean), letzter[0]) },
-    kopf, el("strong", { text: wertText(letzter[1], k) }), el("span", { class: "jahrangabe", text: `${letzter[0]} · ${wandel}` }), minilinie(reihe.filter((p) => p[0] >= 2000)));
+  return el("button", { type: "button", class: "kachel", onclick: () => zeigeQuelle(kName(k), kInfo(k), quellenVon(k), letzter[0]) },
+    kopf, el("strong", { text: wertText(letzter[1], k) }),
+    el("span", { class: "jahrangabe", text: `${letzter[0]} · ${wandel}` }),
+    minilinie(reihe.filter((p) => p[0] >= 2000)));
 }
 
 function kurzfassung(iso, reihen) {
@@ -39,10 +41,12 @@ function mixKarte(mix) {
   return kasten;
 }
 
+const leereKarte = (id, titel) => el("section", { class: "karteikarte", id }, el("h3", { text: titel }), el("p", { class: "keinedaten", text: keineDaten() }));
+
 // Verlauf einer oder mehrerer Kennzahlen eines Landes auf gemeinsamer Jahresachse.
 function verlaufKarte({ id, titel, unter, reihen, art = "linie", quellen, notiz, einheit: e, stellen = 1, ab = 2000 }) {
   const jahre = [...new Set(reihen.flatMap((r) => (r.punkte ?? []).map((p) => p[0])))].filter((j) => j >= ab).sort((a, b) => a - b);
-  if (!jahre.length) return el("section", { class: "karteikarte", id }, el("h3", { text: titel }), el("p", { class: "keinedaten", text: t("keine Daten", "no data") }));
+  if (!jahre.length) return leereKarte(id, titel);
   const x = Array.from({ length: jahre.at(-1) - jahre[0] + 1 }, (_, i) => jahre[0] + i);
   const linien = reihen.filter((r) => r.punkte?.length).map((r) => { const m = new Map(r.punkte); return { name: r.name, farbe: r.farbe, werte: x.map((j) => m.get(j) ?? null) }; });
   return karteikarte({ id, titel, unter, quellen, notiz, stand: jahre.at(-1), zeichne: (f) => diagramm(f, { art, x, reihen: linien, einheit: e, stellen, hoehe: 270 }),
@@ -63,7 +67,7 @@ function rechnerKarte(land) {
     const erspart = traeger.reduce((s, [q, , twh, ei]) => s + (twh * stand[q] / 100) * (ei - ws) / 1000, 0);
     const ee = letzterWert(land.reihen.ee_anteil)?.[1] ?? 0;
     const zeile = (wert, text) => el("p", {}, el("strong", { text: wert }), el("span", { text }));
-    ergebnis.replaceChildren(
+    fuelle(ergebnis, 
       zeile(`${zahl(erspart, erspart < 10 ? 2 : 0)} Mt`, t(`weniger CO₂-Äquivalente im Jahr. Das sind ${zahl(erspart / r.strom_mt * 100, 0)} % der Emissionen der Stromerzeugung.`, `fewer CO₂ equivalents per year. That is ${zahl(erspart / r.strom_mt * 100, 0)}% of power sector emissions.`)),
       zeile(`${zahl(ee + strom / r.strom_twh * 100, 0)} %`, t(`Erneuerbare am Strom statt ${zahl(ee, 0)} %.`, `renewables in electricity instead of ${zahl(ee, 0)}%.`)),
       zeile(`${zahl(strom, strom < 10 ? 2 : 0)} TWh`, t("zusätzlicher Wind- und Solarstrom wären nötig.", "of additional wind and solar power would be needed.") + (wachstum > 0 && strom > 0 ? t(` Das entspricht dem ${zahl(strom / wachstum, 1)}-Fachen des Zuwachses von ${zubau[0]}.`, ` That equals ${zahl(strom / wachstum, 1)} times the growth in ${zubau[0]}.`) : "")));
@@ -77,7 +81,12 @@ function rechnerKarte(land) {
     el("p", { text: t(`Regler verschieben und sehen, was sich ändert. Grundlage ist der Strommix von ${r.jahr}.`, `Move the sliders to see what changes. Based on the electricity mix of ${r.jahr}.`) }),
     el("div", { class: "rechnerraster" }, el("div", {}, regler), ergebnis),
     el("p", { class: "notiz", text: t("Vereinfachte Jahresrechnung mit den CO₂-Intensitäten von Ember. Speicher, Netze, Wärmeauskopplung und zeitliche Verfügbarkeit sind nicht berücksichtigt. Keine Prognose.", "Simplified annual calculation using Ember's CO₂ intensities. Storage, grids, heat supply and timing are not considered. Not a forecast.") }),
-    el("div", { class: "kartenfuss" }, el("span", { text: `${t("Quelle", "Source")}: Ember` }), el("button", { type: "button", text: t("Quelle und Lizenz", "Source and licence"), onclick: () => zeigeQuelle(t("Rechner", "Calculator"), t("Ersparnis = ersetzte Strommenge × (CO₂-Intensität des fossilen Stroms minus CO₂-Intensität von Wind und Solar).", "Saving = replaced electricity × (CO₂ intensity of fossil power minus CO₂ intensity of wind and solar)."), ["ember"], r.jahr) })));
+    el("div", { class: "kartenfuss" }, el("span", { text: `${t("Quelle", "Source")}: Ember` }),
+      quellenknopf(() => zeigeQuelle(t("Rechner", "Calculator"),
+        t("Ersparnis = ersetzte Strommenge × (CO₂-Intensität des fossilen Stroms minus CO₂-Intensität von Wind und Solar).",
+          "Saving = replaced electricity × (CO₂ intensity of fossil power minus CO₂ intensity of wind and solar)."),
+        ["ember"], r.jahr))),
+    el("p", {}, el("a", { class: "haupt", href: `#/rechner/${land.iso}`, text: t("Bis zum einzelnen Kraftwerk rechnen", "Calculate down to a single power plant") })));
 }
 
 async function ansichtLand(ziel, iso, abschnitt) {
@@ -85,12 +94,12 @@ async function ansichtLand(ziel, iso, abschnitt) {
   EWA.weltWindSolar = welt.rechner.ei_ws;
   const r = land.reihen, wahl = auswahl(t("Land wählen", "Choose country"), laenderSortiert().map((i) => [i, landName(i)]), iso, (i) => { location.hash = `#/${i}`; }, "landwahl");
   const mitWelt = (id) => [{ name: landName(iso), farbe: "var(--reihe-1)", punkte: r[id] }, iso === "WLD" ? null : { name: t("Welt", "World"), farbe: "var(--reihe-2)", punkte: welt.reihen[id] }].filter(Boolean);
-  ziel.replaceChildren(
+  fuelle(ziel, 
     el("div", { class: "landkopf" }, el("div", {}, el("h1", { text: landName(iso) }), el("p", { class: "vorspann", text: kurzfassung(iso, r) })), wahl),
     el("div", { class: "kacheln" }, KACHELN.map((id) => kachel(kennzahl(id), r[id]))),
     de ? zieleKarte(de) : null,
     el("div", { class: "raster" },
-      land.mix?.jahre.length ? mixKarte(land.mix) : el("section", { class: "karteikarte", id: "strommix" }, el("h3", { text: t("Strommix", "Electricity mix") }), el("p", { class: "keinedaten", text: t("keine Daten", "no data") })),
+      land.mix?.jahre.length ? mixKarte(land.mix) : leereKarte("strommix", t("Strommix", "Electricity mix")),
       verlaufKarte({ id: "zubau", titel: t("Zubau Wind und Solar", "Wind and solar additions"), unter: t("Veränderung der installierten Leistung je Jahr", "Annual change in installed capacity"), art: "saeulen", einheit: "GW", stellen: 2, quellen: ["ember"], reihen: [{ name: t("Zubau", "Additions"), farbe: "var(--reihe-1)", punkte: r.zubau_ws }] }),
       verlaufKarte({ id: "leistung", titel: t("Installierte Leistung", "Installed capacity"), unter: t("Wind und Solar", "Wind and solar"), einheit: "GW", stellen: 2, quellen: ["ember"], reihen: [{ name: "Wind", farbe: farbe("wind"), punkte: r.wind_gw }, { name: "Solar", farbe: farbe("solar"), punkte: r.solar_gw }] }),
       verlaufKarte({ id: "emissionen", titel: t("CO₂ pro Kopf", "CO₂ per capita"), unter: t("Fossile Emissionen einschließlich Zement, nach Entstehungsort", "Fossil emissions including cement, by place of origin"), einheit: "t", quellen: ["gcb"], ab: 1990, reihen: mitWelt("co2_pro_kopf") }),
@@ -109,17 +118,37 @@ function zieleKarte(de) {
     el("div", { class: "zielraster" }, zeilen.map((z) => el("div", {}, el("span", { text: t(z.name, z.name_en) }),
       el("strong", { text: `${z.id === "ee_anteil" ? `${t("rund", "about")} ${zahl(z.ist, 0)}` : zahl(z.ist)} ${t("von", "of")} ${zahl(z.ziel, 0)} ${z.einheit}` }),
       el("div", { class: "fortschritt", role: "img", "aria-label": `${zahl(z.anteil, 0)} %` }, el("i", { stil: { width: `${Math.min(100, z.anteil)}%` } })),
-      el("small", {}, `${t("Es fehlen", "Remaining")} ${z.id === "ee_anteil" ? t("rund ", "about ") : ""}${zahl(Math.max(0, z.ziel - z.ist), z.id === "ee_anteil" ? 0 : 1)} ${z.einheit === "%" ? t("Prozentpunkte", "percentage points") : z.einheit} · ${t("Stand", "As of")} ${z.datum} · `, el("a", { href: z.url, rel: "noopener", target: "_blank", text: z.norm }))))),
+      el("small", {}, `${t("Es fehlen", "Remaining")} ${z.id === "ee_anteil" ? t("rund ", "about ") : ""}`
+        + `${zahl(Math.max(0, z.ziel - z.ist), z.id === "ee_anteil" ? 0 : 1)} ${z.einheit === "%" ? t("Prozentpunkte", "percentage points") : z.einheit}`
+        + ` · ${t("Stand", "As of")} ${z.datum} · `, externerLink(z.url, z.norm))))),
     el("p", { class: "notiz", text: t("Das gesetzliche Ziel von 80 % bezieht sich auf den Bruttostromverbrauch, der gezeigte Anteil auf die Stromerzeugung. Der Abstand ist hier eine Näherung.", "The legal 80% target refers to gross electricity consumption, the share shown to generation. The distance is therefore an approximation.") }),
-    el("div", { class: "kartenfuss" }, el("span", { text: `${t("Quellen", "Sources")}: Bundesnetzagentur, Ember, ${t("Bundesrecht", "federal law")}` }), el("button", { type: "button", text: t("Quelle und Lizenz", "Source and licence"), onclick: () => zeigeQuelle(t("Ziele für 2030", "2030 targets"), null, ["gesetze", "bnetza_ee", "ember"], de.ee.stand) })));
+    el("div", { class: "kartenfuss" }, el("span", { text: `${t("Quellen", "Sources")}: Bundesnetzagentur, Ember, ${t("Bundesrecht", "federal law")}` }),
+      quellenknopf(() => zeigeQuelle(t("Ziele für 2030", "2030 targets"), null, ["gesetze", "bnetza_ee", "ember"], de.ee.stand))));
+}
+
+// Ember und Bundesnetzagentur nennen verschiedene Solarleistungen. Der Hinweis zeigt beide zum selben Jahresende.
+function solarHinweis(ee) {
+  const [jahr, ember] = EWA.index.letzte.DEU.solar_gw, zubau = Object.values(ee.laender).reduce((s, l) => s + (l.solar_zubau_mw ?? 0), 0) / 1000;
+  const vorjahr = 2000 + Number(ee.stand.slice(-2)) - 1;
+  if (jahr !== vorjahr) return null;
+  const amtlich = zahl(ee.solar_gw - zubau, 0);
+  return el("p", { class: "notiz", text: t(`Zur Solarleistung gibt es zwei Angaben: Für Ende ${jahr} nennt Ember ${zahl(ember, 0)} GW, aus der Statistik der Bundesnetzagentur ergeben sich rund ${amtlich} GW (Bestand minus Zubau des laufenden Jahres). Die Bundesnetzagentur zählt die Bruttoleistung laut Marktstammdatenregister. Warum Ember weniger nennt, ist nicht geklärt. Zielabstand und Bundesländer nutzen die Bundesnetzagentur, Verlauf und Ländervergleich Ember.`, `There are two figures for solar capacity: for the end of ${jahr} Ember states ${zahl(ember, 0)} GW, the statistics of the Bundesnetzagentur imply about ${amtlich} GW (stock minus additions of the current year). The Bundesnetzagentur counts gross capacity according to its plant register. Why Ember states less has not been established. Target distance and federal states use the Bundesnetzagentur, trends and country comparison use Ember.`) });
 }
 
 function deutschlandTeil(de) {
-  return el("div", {}, el("h2", { text: t("Deutschland im Detail", "Germany in detail") }), el("div", { class: "raster" }, tageswerte(de.smard), bundeslaender(de.ee), ausschreibung(de), redispatchKarte(de.redispatch)));
+  return el("div", {}, el("h2", { text: t("Deutschland im Detail", "Germany in detail") }), solarHinweis(de.ee), el("div", { class: "raster" }, tageswerte(de.smard), bundeslaender(de.ee), ausschreibung(de), redispatchKarte(de.redispatch)));
 }
 
 function tageswerte(s) {
-  const gruppen = [["kohle", t("Kohle", "Coal"), ["braunkohle", "steinkohle"]], ["gas", "Gas", ["gas"]], ["sonst_fossil", t("Sonstige konventionelle", "Other conventional"), ["sonstige_konv"]], ["bio_sonst", t("Biomasse und sonstige Erneuerbare", "Biomass and other renewables"), ["biomasse", "sonstige_ee"]], ["wasser", t("Wasser", "Hydro"), ["wasser"]], ["wind", "Wind", ["wind_land", "wind_see"]], ["solar", "Solar", ["solar"]]];
+  const gruppen = [
+    ["kohle", t("Kohle", "Coal"), ["braunkohle", "steinkohle"]],
+    ["gas", "Gas", ["gas"]],
+    ["sonst_fossil", t("Sonstige konventionelle", "Other conventional"), ["sonstige_konv"]],
+    ["bio_sonst", t("Biomasse und sonstige Erneuerbare", "Biomass and other renewables"), ["biomasse", "sonstige_ee"]],
+    ["wasser", t("Wasser", "Hydro"), ["wasser"]],
+    ["wind", "Wind", ["wind_land", "wind_see"]],
+    ["solar", "Solar", ["solar"]],
+  ];
   let tage = 90, kasten;
   const x = () => s.tage.slice(-tage);
   const reihen = () => gruppen.map(([f, name, teile]) => ({ name, farbe: farbe(f), werte: s.tage.map((_, i) => teile.reduce((sum, q) => sum + (s.reihen[q]?.[i] ?? 0), 0)).slice(-tage) }));
@@ -137,8 +166,8 @@ function bundeslaender(ee) {
   const zeilen = () => Object.entries(ee.laender).filter(([, w]) => w[felder[modus][0]] > 0).sort((a, b) => b[1][felder[modus][0]] - a[1][felder[modus][0]]);
   kasten = karteikarte({ id: "bundeslaender", titel: t("Ausbau nach Bundesland", "Capacity by federal state"), unter: `${t("Installierte Leistung und Nettozubau im laufenden Jahr, Stand", "Installed capacity and net additions this year, as of")} ${ee.stand}`, quellen: ["bnetza_ee"], stand: ee.stand,
     steuerung: umschalter(t("Technik", "Technology"), [["solar", "Solar"], ["wind", t("Wind an Land", "Onshore wind")]], modus, (m) => { modus = m; kasten.neuZeichnen(); }),
-    zeichne: (f) => f.replaceChildren(balkenliste(zeilen().map(([name, w]) => ({ name, teile: [{ wert: w[felder[modus][0]], farbe: farbe(modus) }], text: `${zahl(w[felder[modus][0]] / 1000)} GW (${(w[felder[modus][1]] ?? 0) < 0 ? "" : "+"}${zahl((w[felder[modus][1]] ?? 0) / 1000, 2)})` })))),
-    tabelle: () => [["Land", t("Leistung (MW)", "Capacity (MW)"), t("Zubau im Jahr (MW)", "Additions this year (MW)")], zeilen().map(([n, w]) => [n, w[felder[modus][0]], w[felder[modus][1]]])] });
+    zeichne: (f) => fuelle(f, balkenliste(zeilen().map(([name, w]) => ({ name, teile: [{ wert: w[felder[modus][0]], farbe: farbe(modus) }], text: `${zahl(w[felder[modus][0]] / 1000)} GW (${(w[felder[modus][1]] ?? 0) < 0 ? "" : "+"}${zahl((w[felder[modus][1]] ?? 0) / 1000, 2)})` })))),
+    tabelle: () => [["Land", t("Leistung (MW)", "Capacity (MW)"), t("Nettozubau im Jahr (MW)", "Net additions this year (MW)")], zeilen().map(([n, w]) => [n, w[felder[modus][0]], w[felder[modus][1]]])] });
   return kasten;
 }
 

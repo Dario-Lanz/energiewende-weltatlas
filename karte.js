@@ -25,10 +25,7 @@ async function ansichtKarte(ziel, id = "ee_anteil", jahrText) {
   const k = kennzahl(id) ?? EWA.index.kennzahlen[0];
   const [geo, jahre] = await Promise.all([hole("geo.json"), hole(`karte/${k.id}.json`)]);
   const liste = Object.keys(jahre).map(Number);
-  // Startjahr ist das jüngste Jahr, in dem fast alle Länder gemeldet haben.
-  const meiste = Math.max(...liste.map((j) => Object.keys(jahre[j]).length));
-  const voll = liste.filter((j) => Object.keys(jahre[j]).length >= meiste * 0.9).at(-1);
-  let jahr = liste.includes(Number(jahrText)) ? Number(jahrText) : voll;
+  let jahr = liste.includes(Number(jahrText)) ? Number(jahrText) : juengstesVollesJahr(jahre);
   const grenzen = klassengrenzen(k, jahre);
   const flaechen = new Map();
   const svg = el("svg", { viewBox: `0 0 ${KARTE.b} ${KARTE.h}`, class: "weltkarte", role: "group", "aria-label": `${t("Weltkarte", "World map")}: ${kName(k)}` },
@@ -50,13 +47,13 @@ async function ansichtKarte(ziel, id = "ee_anteil", jahrText) {
   };
   const regler = el("input", { type: "range", id: "jahr", min: liste[0], max: liste.at(-1), step: 1, value: jahr, "aria-label": t("Jahr", "Year"),
     oninput: (e) => { jahr = Number(e.target.value); male(); }, onchange: () => history.replaceState(null, "", `#/karte/${k.id}/${jahr}`) });
-  ziel.replaceChildren(
-    el("h1", { text: t("Weltkarte", "World map") }), el("p", { class: "vorspann", text: k[`info_${EWA.sprache}`] }),
+  fuelle(ziel, 
+    el("h1", { text: t("Weltkarte", "World map") }), el("p", { class: "vorspann", text: kInfo(k) }),
     el("div", { class: "steuerleiste" }, gruppierteKennzahlen(k.id, (neu) => { location.hash = `#/karte/${neu}`; }), el("div", { class: "regler" }, titel, regler)),
     el("section", { class: "karteikarte" }, rahmen, el("p", { class: "notiz wischhinweis", text: t("Karte seitlich wischen.", "Swipe the map sideways.") }), kartenlegende(grenzen, k), zaehler,
-      el("div", { class: "kartenfuss" }, el("span", { text: `${t("Quelle", "Source")}: ${EWA.index.quellen[k.quelle].name}` }),
+      el("div", { class: "kartenfuss" }, el("span", { text: `${t("Quelle", "Source")}: ${quellenVon(k).map((q) => EWA.index.quellen[q].name).join(", ")}` }),
         el("a", { href: `#/rangliste/${k.id}`, text: t("Als Rangliste", "As ranking") }),
-        el("button", { type: "button", text: t("Quelle und Lizenz", "Source and licence"), onclick: () => zeigeQuelle(kName(k), k[`info_${EWA.sprache}`], [k.quelle, k.quelle2].filter(Boolean), jahr) }))),
+        quellenknopf(() => zeigeQuelle(kName(k), kInfo(k), quellenVon(k), jahr)))),
     el("p", { class: "notiz", text: t("Grenzen nach Natural Earth. Die Darstellung ist keine Aussage zu strittigen Grenzen.", "Borders from Natural Earth. The depiction makes no statement on disputed borders.") }));
   male();
   // Auf schmalen Bildschirmen beginnt der Ausschnitt in der Kartenmitte bei Europa und Afrika.
@@ -74,7 +71,7 @@ function zeichneLand(svg, form, wert, k, jahr) {
     knoten.push(el("circle", { cx, cy, r: 3.5, class: "land klein" }));
   }
   const gruppe = el("g", bekannt ? { tabindex: "0", role: "link", "data-iso": form.i, "aria-label": landName(form.i) } : {}, knoten);
-  const hinweis = (ort) => { const v = wert(); zeigeHinweis(ort, bekannt ? landName(form.i) : t("Gebiet ohne eigene Daten", "Area without separate data"), [{ name: `${kName(k)}, ${jahr()}`, wert: v === undefined ? t("keine Daten", "no data") : wertText(v, k) }]); };
+  const hinweis = (ort) => { const v = wert(); zeigeHinweis(ort, bekannt ? landName(form.i) : t("Gebiet ohne eigene Daten", "Area without separate data"), [{ name: `${kName(k)}, ${jahr()}`, wert: v === undefined ? keineDaten() :wertText(v, k) }]); };
   gruppe.addEventListener("pointermove", (e) => hinweis({ x: e.clientX, y: e.clientY }));
   gruppe.addEventListener("pointerleave", versteckeHinweis);
   if (bekannt) {
@@ -92,5 +89,5 @@ function kartenlegende(grenzen, k) {
   const g = (v) => zahl(v, v % 1 ? Math.min(3, String(v).split(".")[1]?.length ?? 0) : 0);
   const namen = [`< ${g(grenzen[0])}`, ...grenzen.slice(1).map((v, i) => `${g(grenzen[i])}–${g(v)}`), `≥ ${g(grenzen.at(-1))}`];
   return el("ul", { class: "legende stufen" }, namen.map((n, i) => el("li", {}, el("i", { stil: { background: `var(--stufe-${i})` } }), n)),
-    el("li", {}, el("i", { class: "leer" }), t("keine Daten", "no data")), el("li", { text: `(${einheit(k)})` }));
+    el("li", {}, el("i", { class: "leer" }), keineDaten()), el("li", { text: `(${einheit(k)})` }));
 }
