@@ -8,6 +8,15 @@ Interaktive Seite zum Stand der Energiewende in 231 Ländern und Gebieten: Strom
 
 Jede Zahl nennt Quelle, Lizenz und Abrufdatum. Die Seite lädt nichts von fremden Servern nach, setzt keine Cookies und misst keine Besuche.
 
+## Was ist öffentlich, was ist privat?
+
+| Repository | Inhalt | Sichtbarkeit |
+|---|---|---|
+| **energiewende-weltatlas** (dieses hier) | Die fertige Seite und alle Daten im Ordner `daten/` | Für die Öffentlichkeit bestimmt |
+| **energiewende-weltatlas-app** | Programm, das die Daten lädt, prüft und die Seite baut, dazu Recherche und Arbeitsnotizen | Privat |
+
+Zum Ansehen und Nutzen der Seite reicht dieses Repository.
+
 ## Aufbau
 Die Seite besteht aus `index.html` und dem Ordner `daten/`. Es gibt nichts zu installieren, und die Seite braucht keine fremden Bibliotheken oder Dienste. Im Rechner lassen sich die Annahmen mit eigenen, neueren Werten überschreiben.
 
