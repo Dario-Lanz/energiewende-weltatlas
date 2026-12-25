@@ -1,7 +1,19 @@
 // Startet die Seite: Navigation, Direktlinks, Sprache und Farbschema.
 "use strict";
-const ANSICHTEN = { karte: ansichtKarte, erde: ansichtErde, vergleich: ansichtVergleich, rangliste: ansichtRangliste, daten: ansichtDaten, rechner: ansichtRechner };
+const ANSICHTEN = { start: ansichtStart, karte: ansichtKarte, erde: ansichtErde, vergleich: ansichtVergleich, rangliste: ansichtRangliste, daten: ansichtDaten, rechner: ansichtRechner, kraftwerke: ansichtKraftwerke, wege: ansichtWege, ich: ansichtIch, studien: ansichtStudien, lage: ansichtLage, mehr: ansichtMehr };
+const WEITERE = new Set(["erde", "lage", "studien", "vergleich", "rangliste", "daten"]);
 let laufendeAnsicht = 0;
+
+// Übersicht der übrigen Ansichten, damit das Menü kurz bleibt.
+function ansichtMehr(ziel) {
+  const kacheln = [["erde", "wolke", t("Erde", "Earth"), t("CO₂ in der Luft, Erwärmung und Strom weltweit.", "CO₂ in the air, warming and electricity worldwide.")],
+    ["lage", "fabrik", t("Für Regierungen", "For governments"), t("Lagebild je Land zum Ausdrucken: Stand, größte Quellen, Möglichkeiten.", "Printable briefing per country: status, largest sources, options.")],
+    ["studien", "mensch", t("Studien", "Studies"), t("Neue Forschung zu jedem Land, ältere im Archiv.", "New research on every country, older work in the archive.")],
+    ["vergleich", "haus", t("Vergleich", "Compare"), t("Bis zu fünf Länder nebeneinander.", "Up to five countries side by side.")],
+    ["rangliste", "windrad", t("Rangliste", "Ranking"), t("Alle Länder nach einer Kennzahl geordnet.", "All countries sorted by one indicator.")],
+    ["daten", "blitz", t("Quellen", "Sources"), t("Woher jede Zahl stammt, mit Lizenz und Download.", "Where every number comes from, with licence and download.")]];
+  fuelle(ziel, el("h1", { text: t("Mehr entdecken", "Discover more") }), el("div", { class: "raster" }, kacheln.map(([id, symbol, name, text]) => el("a", { class: "karteikarte kachellink", href: `#/${id}` }, symbolBild(symbol, "var(--akzent)"), el("div", {}, el("strong", { text: name }), el("span", { text }))))));
+}
 
 function merke(schluessel, wert) {
   try { localStorage.setItem(`weltatlas-${schluessel}`, wert); } catch { /* Speicher gesperrt: Einstellung gilt nur bis zum Schließen. */ }
@@ -13,9 +25,12 @@ function erinnere(schluessel) {
 
 function rahmenBeschriften(teil) {
   document.documentElement.lang = EWA.sprache;
-  const punkte = [["DEU", "#/DEU", t("Länder", "Countries")], ["karte", "#/karte", t("Karte", "Map")], ["erde", "#/erde", t("Erde", "Earth")], ["rechner", "#/rechner", t("Rechner", "Calculator")], ["vergleich", "#/vergleich", t("Vergleich", "Compare")], ["rangliste", "#/rangliste", t("Rangliste", "Ranking")], ["daten", "#/daten", t("Quellen", "Sources")]];
-  const aktiv = ANSICHTEN[teil] ? teil : "DEU";
+  const punkte = [["start", "#/", t("Start", "Start")], ["DEU", "#/DEU", t("Länder", "Countries")], ["karte", "#/karte", t("Karte", "Map")], ["wege", "#/wege", t("Lösungen", "Solutions")], ["ich", "#/ich", t("Mein Einfluss", "My impact")], ["rechner", "#/rechner", t("Rechner", "Calculator")], ["mehr", "#/mehr", t("Mehr", "More")]];
+  const aktiv = teil === "kraftwerke" ? "karte" : WEITERE.has(teil) ? "mehr" : ANSICHTEN[teil] ? teil : "DEU";
   fuelle(document.getElementById("navigation"), ...punkte.map(([id, ziel, name]) => el("a", { href: ziel, "aria-current": id === aktiv ? "page" : null, text: name })));
+  // Auf dem Handy ist das Menü breiter als der Schirm: Der aktive Punkt rückt ins Bild, die Seite selbst bleibt stehen.
+  const leiste = document.getElementById("navigation"), punkt = leiste.querySelector("[aria-current]");
+  if (punkt) leiste.scrollLeft = punkt.offsetLeft - leiste.offsetLeft - (leiste.clientWidth - punkt.offsetWidth) / 2;
   const dunkel = getComputedStyle(document.documentElement).colorScheme.includes("dark");
   const sprache = document.getElementById("sprache"), schema = document.getElementById("farbschema");
   sprache.textContent = t("English", "Deutsch");
@@ -34,7 +49,7 @@ async function zeige(fokus) {
     if (!(fehler instanceof URIError)) throw fehler;
     teile = ["ungueltig"];
   }
-  const [erster = "DEU", ...rest] = teile;
+  const [erster = "start", ...rest] = teile;
   const iso = erster.toUpperCase();
   const ziel = document.getElementById("inhalt");
   // Jede Ansicht zeichnet in eine eigene Fläche, damit ein schneller Wechsel keine ältere Antwort anzeigt.
@@ -44,7 +59,7 @@ async function zeige(fokus) {
   try {
     if (Object.hasOwn(ANSICHTEN, erster)) await ANSICHTEN[erster](flaeche, ...rest);
     else if (Object.hasOwn(EWA.index.laender, iso)) await ansichtLand(flaeche, iso);
-    else fuelle(flaeche, el("h1", { text: t("Nicht gefunden", "Not found") }), el("p", {}, t("Diese Adresse gibt es nicht. ", "This address does not exist. "), el("a", { href: "#/DEU", text: t("Zu Deutschland", "Go to Germany") })));
+    else fuelle(flaeche, el("h1", { text: t("Nicht gefunden", "Not found") }), el("p", {}, t("Diese Adresse gibt es nicht. ", "This address does not exist. "), el("a", { href: "#/", text: t("Zur Startseite", "Go to the start page") })));
   } catch (fehler) {
     console.error(fehler);
     fuelle(flaeche, el("h1", { text: t("Daten nicht erreichbar", "Data not available") }), el("p", { text: t("Die Daten konnten nicht geladen werden. Bitte die Verbindung prüfen und neu laden.", "The data could not be loaded. Please check the connection and reload.") }), el("button", { type: "button", class: "haupt", text: t("Neu laden", "Reload"), onclick: () => zeige() }));
@@ -69,10 +84,14 @@ async function starte() {
   document.getElementById("sprache").addEventListener("click", () => { EWA.sprache = EWA.sprache === "de" ? "en" : "de"; merke("sprache", EWA.sprache); zeige(); });
   document.getElementById("farbschema").addEventListener("click", () => {
     const neu = getComputedStyle(document.documentElement).colorScheme.includes("dark") ? "light" : "dark";
-    document.documentElement.dataset.theme = neu; merke("farbschema", neu); rahmenBeschriften(location.hash.split("/")[1]);
+    document.documentElement.dataset.theme = neu; merke("farbschema", neu); rahmenBeschriften(location.hash.split("/")[1] || "start");
   });
   window.addEventListener("hashchange", () => zeige(true));
   document.getElementById("sprung").addEventListener("click", (e) => { e.preventDefault(); document.getElementById("inhalt").focus(); });
+  // Gedruckt wird immer hell, sonst stünde helle Schrift auf weißem Papier.
+  let schemaVorDruck;
+  window.addEventListener("beforeprint", () => { schemaVorDruck = document.documentElement.dataset.theme; document.documentElement.dataset.theme = "light"; });
+  window.addEventListener("afterprint", () => { if (schemaVorDruck) document.documentElement.dataset.theme = schemaVorDruck; else delete document.documentElement.dataset.theme; });
   let warten, breite = innerWidth;
   window.addEventListener("resize", () => { if (innerWidth === breite) return; breite = innerWidth; clearTimeout(warten); warten = setTimeout(() => document.querySelectorAll(".karteikarte").forEach((k) => k.neuZeichnen?.()), 150); });
   await zeige();

@@ -29,6 +29,7 @@ async function ansichtErde(ziel) {
     el("div", { class: "raster" },
       verlaufKarte({ id: "luft", titel: t("Zuwachs des CO₂-Gehalts der Luft", "Rise in atmospheric CO₂"), unter: t(`Anstieg gegenüber ${luftStart[0]} (${zahl(luftStart[1], 0)} ppm), globales Jahresmittel`, `Increase since ${luftStart[0]} (${zahl(luftStart[1], 0)} ppm), global annual mean`), einheit: "ppm", ab: 1979, quellen: ["noaa"], reihen: [{ name: t("Anstieg", "Increase"), farbe: "var(--reihe-1)", punkte: erde.co2_ppm.map(([j, w]) => [j, w - luftStart[1]]) }] }),
       mixKarte(welt.mix)),
+    hundertKarte(welt.mix),
     el("h2", { text: t("So geht es besser: Wo es schon gelingt", "How it works: where it already succeeds") }),
     fortschrittKarte(ee), rechnerKarte(welt), vorbildKarte(welt),
     el("p", { class: "notiz" }, t("Zur Erwärmung selbst: ", "On warming itself: "), externerLink("https://data.giss.nasa.gov/gistemp/", "NASA GISTEMP"), t(". Die Reihe ist nur verlinkt, weil dort keine Lizenz genannt ist.", ". The series is linked only, because no licence is stated there.")),

@@ -16,6 +16,8 @@ const ueberschlag = (wert) => {
   for (const [grenze, wort] of [[1e9, t("Mrd.", "billion")], [1e6, t("Mio.", "million")]]) if (Number.isFinite(wert) && wert >= grenze) return `${zahl(Number((wert / grenze).toPrecision(3)), wert / grenze < 10 ? 2 : wert / grenze < 100 ? 1 : 0)}\u00a0${wort}`;
   return Number.isFinite(wert) ? zahl(Number(wert.toPrecision(3)), wert > 0 && wert < 10 ? 1 : 0) : keineDaten();
 };
+// Kleine Werte erscheinen als „< 1“ statt als gerundete Null.
+const mindestens = (wert, stellen = 0) => { const kleinste = 10 ** -stellen; return wert > 0 && wert < kleinste ? `< ${zahl(kleinste, stellen)}` : zahl(wert, stellen); };
 const ganzeZahl = (wert) => (Number.isFinite(wert) ? zahl(wert, 0) : keineDaten());
 
 function brotkrumen(punkte) {
@@ -53,7 +55,9 @@ function ersatzKarte({ titel, gwh, kt, land, welt, windradMw, proKopf, jahr }) {
       zeile(stromText(e.gwh), t("Strom im Jahr müssten Wind und Sonne liefern.", "of electricity per year would have to come from wind and sun.")),
       zeile(ueberschlag(e.windraeder), t(`Windräder mit je ${zahl(w.windradMw)} MW könnten das im Jahr erzeugen,`, `wind turbines of ${zahl(w.windradMw)} MW each could generate this in a year,`)),
       zeile(`${zahl(e.solarGw, e.solarGw < 10 ? 2 : 0)}\u00a0GW`, t("Solarleistung wären es, wenn alles von der Sonne käme.", "of solar capacity would be needed if all of it came from the sun.")),
-      Number.isFinite(menschen) ? zeile(ueberschlag(menschen), t("Menschen verursachen hier im Durchschnitt so viel fossiles CO₂ im Jahr.", "people here cause this much fossil CO₂ per year on average.")) : null);
+      Number.isFinite(menschen) ? zeile(ueberschlag(menschen), t("Menschen verursachen hier im Durchschnitt so viel fossiles CO₂ im Jahr.", "people here cause this much fossil CO₂ per year on average.")) : null,
+      bildmenge({ symbol: "windrad", anzahl: e.windraeder, f: farbe("wind"), text: t("Windräder", "wind turbines"), eins: t("Windräder", "turbines") }),
+      bildmenge({ symbol: "mensch", anzahl: menschen, f: "var(--reihe-2)", text: t("Menschen mit ihrem fossilen CO₂ eines Jahres", "people and their fossil CO₂ for one year"), eins: t("Menschen", "people") }));
   };
   const wert = el("output", { text: `${REGLER.anteil} %` });
   const regler = el("label", { class: "regler" }, el("span", {}, t("So viel wird ersetzt:", "Share replaced:"), " ", wert),
@@ -140,12 +144,12 @@ async function ansichtRechner(ziel, isoText = "WLD", traeger, ...rest) {
   const kachelFuer = (wert, text) => el("div", { class: "kachel fakt" }, el("strong", { text: wert }), el("span", { text }));
   return seite(werk[KW.name], t(`${namen[traeger]}, ${landName(iso)}. Rang ${liste.indexOf(werk) + 1} von ${liste.length} nach Emissionen.`, `${namen[traeger]}, ${landName(iso)}. Rank ${liste.indexOf(werk) + 1} of ${liste.length} by emissions.`),
     el("div", { class: "kacheln" },
-      kachelFuer(co2Text(kt), t(`CO₂-Äquivalente ${jahr}, ${zahl((kt / gesamt.kt) * 100)} % der hier erfassten fossilen Kraftwerke des Landes`, `CO₂ equivalents in ${jahr}, ${zahl((kt / gesamt.kt) * 100)}% of the fossil plants recorded here for the country`)),
-      kachelFuer(`${zahl((kt * 1000) / stunden, 0)}\u00a0t`, t("CO₂-Äquivalente je Stunde im Jahresmittel", "CO₂ equivalents per hour, annual average")),
+      kachelFuer(co2Text(kt), t(`CO₂-Äquivalente ${jahr}, ${mindestens((kt / gesamt.kt) * 100, 1)} % der Emissionen der hier erfassten fossilen Kraftwerke des Landes`, `CO₂ equivalents in ${jahr}, ${mindestens((kt / gesamt.kt) * 100, 1)}% of the emissions of the fossil plants recorded here for the country`)),
+      kachelFuer(`${mindestens((kt * 1000) / stunden)}\u00a0t`, t("CO₂-Äquivalente je Stunde im Jahresmittel", "CO₂ equivalents per hour, annual average")),
       kachelFuer(`${zahl((kt / gwh) * 1000, 0)}\u00a0g`, t("CO₂-Äquivalente je Kilowattstunde", "CO₂ equivalents per kilowatt-hour")),
       kachelFuer(stromText(gwh), t(`Strom ${jahr}`, `electricity in ${jahr}`)),
       kachelFuer(`${zahl(mw, 0)}\u00a0MW`, t("Leistung", "capacity")),
-      kachelFuer(`${zahl((gwh * 1000) / mw / stunden * 100, 0)}\u00a0%`, t("mittlere Auslastung", "average utilisation"))),
+      kachelFuer(`${mindestens((gwh * 1000) / mw / stunden * 100)}\u00a0%`, t("mittlere Auslastung", "average utilisation"))),
     el("div", { class: "kartenfuss" }, el("span", { text: `${t("Quelle", "Source")}: Climate TRACE` }), quellenknopf(() => zeigeQuelle(werk[KW.name], hinweisSchaetzung(), ["climatetrace"], jahr))),
     ersatzKarte({ ...grund, titel: t("Wenn dieses Kraftwerk ersetzt wird", "If this power plant is replaced"), gwh, kt }),
     el("p", {}, externerLink(`https://www.openstreetmap.org/?mlat=${werk[KW.breite]}&mlon=${werk[KW.laenge]}#map=13/${werk[KW.breite]}/${werk[KW.laenge]}`, t("Standort auf OpenStreetMap", "Location on OpenStreetMap"))),

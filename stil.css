@@ -56,7 +56,7 @@ main, #fuss { max-width: 1280px; margin: 0 auto; padding: 1.6rem clamp(1rem, 3vw
 .laden { min-height: 60vh; }
 .landkopf { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem 2rem; flex-wrap: wrap; }
 .landkopf > div { flex: 1 1 24rem; }
-.feld { display: grid; gap: .25rem; font-size: .9rem; color: var(--text-2); margin-bottom: 1rem; }
+.feld { display: grid; grid-template-columns: minmax(0, 1fr); gap: .25rem; font-size: .9rem; color: var(--text-2); margin-bottom: 1rem; }
 select { min-height: 44px; padding: .4rem .7rem; border: 1px solid var(--rand); border-radius: 6px; background: var(--flaeche-1); color: var(--text); max-width: min(100%, 22rem); font-size: 1rem; }
 
 .kacheln { display: grid; grid-template-columns: repeat(3, 1fr); gap: .8rem; margin-bottom: 1rem; }
@@ -156,3 +156,38 @@ dialog { border: 1px solid var(--rand); border-radius: 12px; background: var(--f
   .weltkarte { min-width: 640px; } .kartenrahmen { overflow-x: auto; } .wischhinweis { display: block; }
 }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+
+/* Bilder zu Zahlen, neue Ansichten und Druck. */
+.symbol { width: 1.5rem; height: 1.5rem; flex: none; } .symbole { display: flex; flex-wrap: wrap; gap: .15rem; margin: .4rem 0; }
+.bildmenge { margin: 0; } .bildmenge figcaption strong { font-size: 1.35rem; } .bildmenge small { color: var(--text-2); font-size: .85rem; }
+.hundertreihe { display: flex; flex-wrap: wrap; gap: 1rem 2rem; align-items: center; } .hundert { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; width: min(100%, 17rem); } .hundert i { aspect-ratio: 1; border-radius: 3px; }
+.legende.hoch { flex-direction: column; font-size: .95rem; } .legende.hoch b { min-width: 1.6rem; text-align: right; font-variant-numeric: tabular-nums; }
+.punkt { width: 12px; height: 12px; border-radius: 50%; display: inline-block; flex: none; margin-right: .4rem; }
+.wegliste { list-style: none; margin: 0; padding: 0; display: grid; gap: .8rem; } .wegliste li { display: grid; grid-template-columns: 1.5rem 1fr minmax(8.5rem, auto); gap: .8rem; align-items: center; }
+.wegliste b { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; } .wegliste small { display: block; color: var(--text-2); font-weight: 400; }
+.vorher { display: grid; gap: 2px; } .vorher i { height: 9px; border-radius: 0 3px 3px 0; background: var(--leer-2); min-width: 2px; }
+.hebelkopf { display: flex; align-items: center; gap: .7rem; } .hebelkopf .symbol { width: 2.4rem; height: 2.4rem; } .hebelkopf strong { font-size: 1.6rem; } .hebel p { margin: .3rem 0 .6rem; }
+.ichraster { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 1rem; align-items: start; } fieldset { border: 0; padding: 0; margin: 0 0 1rem; min-width: 0; } legend { display: flex; align-items: center; gap: .5rem; font-weight: 650; font-size: 1.1rem; padding: 0; margin-bottom: .5rem; }
+.regler output:not(.jahr) { font-weight: 650; font-variant-numeric: tabular-nums; } .zusammen { background: var(--sanft); border-radius: 8px; padding: .8rem 1rem; margin-top: 1rem; } .zusammen p { margin: .3rem 0; }
+.kartenstapel { position: relative; } .kartenstapel .punkte { position: absolute; inset: 0; width: 100%; height: 100%; } .land.grund { fill: var(--leer-1); }
+.filterleiste { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .8rem; } .filterleiste button { display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; padding: .4rem .8rem; border: 1px solid var(--rand); border-radius: 6px; background: var(--flaeche-1); } .filterleiste i { width: 12px; height: 12px; border-radius: 50%; }
+.filterleiste [aria-pressed="false"] { color: var(--text-2); text-decoration: line-through; } .filterleiste [aria-pressed="false"] i { background: var(--leer-2) !important; }
+.werkfeld { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .7rem; min-height: 44px; } .umschalter { margin-bottom: .6rem; }
+.studien { list-style: none; margin: 0; padding: 0; display: grid; gap: .9rem; } .studien a { display: block; overflow-wrap: anywhere; } .studien span { color: var(--text-2); font-size: .88rem; }
+@media (max-width: 960px) { .ichraster { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 620px) { .kartenstapel { min-width: 640px; } .wegliste li { grid-template-columns: 1.5rem 1fr; } .wegliste b { grid-column: 2; text-align: left; } .wegliste small { display: inline; margin-left: .5rem; } .studien a { padding: .3rem 0; } }
+@media print { .kopf, #fuss, .druckaus, .kartenfuss button, .umschalter, .regler, .wischhinweis { display: none !important; } body { background: #fff; } main { max-width: none; padding: 0; } .karteikarte, .kachel { break-inside: avoid; } .symbol, .hundert i, .balken i, .vorher i, .legende i, .punkt { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }
+.wegweiser { display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; margin: 0 0 .8rem; } .wegweiser a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
+.raster > .kachellink { flex-direction: row; align-items: center; gap: 1rem; text-decoration: none; color: var(--text); } .kachellink .symbol { width: 2.6rem; height: 2.6rem; } .kachellink strong { display: block; font-size: 1.15rem; } .kachellink span { color: var(--text-2); } .kachellink:hover { border-color: var(--akzent); }
+.druckaus { margin-bottom: 1rem; } #ich-ergebnis h3 { margin: 1.2rem 0 .5rem; } #ich-ergebnis .grosssatz { margin-top: 0; }
+
+/* Startseite: kurze Antwort, drei Schritte, Hilfe */
+.fortschritt.gross { height: 1.1rem; border-radius: 6px; margin: .6rem 0; }
+.schritte { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.schritt { margin: 0; display: flex; flex-direction: column; } .schritt h2 { margin: .5rem 0 0; } .schritt .haupt { margin-top: auto; justify-content: center; } #kurzantwort .grosssatz { margin: .3rem 0; }
+.schrittkopf { display: flex; align-items: center; gap: .7rem; } .schrittkopf .symbol { width: 2.2rem; height: 2.2rem; }
+.schrittnummer { display: grid; place-items: center; width: 2.2rem; height: 2.2rem; border-radius: 50%; border: 2px solid var(--akzent); font-size: 1.15rem; }
+.wunschliste { list-style: none; padding: 0; margin: .3rem 0 1rem; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1.5rem; } .wunschliste a { display: block; padding: .6rem 0; }
+.begriffe dt { font-weight: 650; margin-top: .6rem; } .begriffe dd { margin: 0; }
+@media (max-width: 960px) { .schritte, .wunschliste { grid-template-columns: minmax(0, 1fr); } }
+.leise { color: var(--text-2); margin: .3rem 0; }

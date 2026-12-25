@@ -131,8 +131,12 @@ function zeigeQuelle(titel, erklaerung, quellen, stand) {
 }
 
 function ladeHerunter(name, zeilen) {
-  const zelle = (w) => (/[;"\n]/.test(String(w ?? "")) ? `"${String(w).replaceAll('"', '""')}"` : String(w ?? ""));
-  const inhalt = "\ufeff" + zeilen.map((z) => z.map(zelle).join(";")).join("\r\n");
+  // Texte mit Formelzeichen am Anfang würde eine Tabellenkalkulation sonst ausführen.
+  // Tabellenprogramme erwarten auf Deutsch Dezimalkomma und Semikolon, auf Englisch Punkt und Komma.
+  const trenner = t(";", ","), alsText = (w) => (typeof w === "number" ? String(w).replace(".", t(",", ".")) : String(w ?? ""));
+  const sicher = (w) => (typeof w === "string" && /^[=+@-]/.test(w) ? `'${w}` : w);
+  const zelle = (roh, w = alsText(sicher(roh))) => (w.includes(trenner) || /["\n]/.test(w) ? `"${w.replaceAll('"', '""')}"` : w);
+  const inhalt = "\ufeff" + zeilen.map((z) => z.map((w) => zelle(w)).join(trenner)).join("\r\n");
   const adresse = URL.createObjectURL(new Blob([inhalt], { type: "text/csv;charset=utf-8" }));
   el("a", { href: adresse, download: `${name}.csv` }).click();
   setTimeout(() => URL.revokeObjectURL(adresse), 1000);

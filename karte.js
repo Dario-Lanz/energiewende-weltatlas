@@ -13,7 +13,7 @@ function projiziere([laenge, breite]) {
 // Klassengrenzen: feste Schritte bei Prozentwerten, sonst Quantile des letzten Jahres mit gerundeten Grenzen.
 function klassengrenzen(k, jahre) {
   if (k.einheit === "%") return [10, 25, 50, 75, 90];
-  const letztes = jahre[Object.keys(jahre).at(-1)];
+  const letztes = jahre[juengstesVollesJahr(jahre)];
   const werte = Object.entries(letztes).filter(([i]) => !istAggregat(i)).map(([, v]) => v).sort((a, b) => a - b);
   const runde = (v) => (v === 0 ? 0 : Number(v.toPrecision(v >= 100 ? 2 : 1)));
   return [...new Set([1, 2, 3, 4, 5].map((q) => runde(werte[Math.floor((q / KARTE.stufen) * werte.length)])))];
@@ -48,7 +48,7 @@ async function ansichtKarte(ziel, id = "ee_anteil", jahrText) {
   const regler = el("input", { type: "range", id: "jahr", min: liste[0], max: liste.at(-1), step: 1, value: jahr, "aria-label": t("Jahr", "Year"),
     oninput: (e) => { jahr = Number(e.target.value); male(); }, onchange: () => history.replaceState(null, "", `#/karte/${k.id}/${jahr}`) });
   fuelle(ziel, 
-    el("h1", { text: t("Weltkarte", "World map") }), el("p", { class: "vorspann", text: kInfo(k) }),
+    el("h1", { text: t("Weltkarte", "World map") }), kartenwahl("laender"), el("p", { class: "vorspann", text: kInfo(k) }),
     el("div", { class: "steuerleiste" }, gruppierteKennzahlen(k.id, (neu) => { location.hash = `#/karte/${neu}`; }), el("div", { class: "regler" }, titel, regler)),
     el("section", { class: "karteikarte" }, rahmen, el("p", { class: "notiz wischhinweis", text: t("Karte seitlich wischen.", "Swipe the map sideways.") }), kartenlegende(grenzen, k), zaehler,
       el("div", { class: "kartenfuss" }, el("span", { text: `${t("Quelle", "Source")}: ${quellenVon(k).map((q) => EWA.index.quellen[q].name).join(", ")}` }),
@@ -91,3 +91,6 @@ function kartenlegende(grenzen, k) {
   return el("ul", { class: "legende stufen" }, namen.map((n, i) => el("li", {}, el("i", { stil: { background: `var(--stufe-${i})` } }), n)),
     el("li", {}, el("i", { class: "leer" }), keineDaten()), el("li", { text: `(${einheit(k)})` }));
 }
+
+// Umschalter zwischen eingefärbten Ländern und einzelnen Kraftwerken.
+const kartenwahl = (aktiv) => umschalter(t("Darstellung", "Display"), [["laender", t("Länder", "Countries")], ["kraftwerke", t("Kraftwerke", "Power plants")]], aktiv, (w) => { location.hash = w === "laender" ? "#/karte" : "#/kraftwerke"; });

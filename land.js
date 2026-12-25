@@ -95,7 +95,8 @@ async function ansichtLand(ziel, iso, abschnitt) {
   const r = land.reihen, wahl = auswahl(t("Land wählen", "Choose country"), laenderSortiert().map((i) => [i, landName(i)]), iso, (i) => { location.hash = `#/${i}`; }, "landwahl");
   const mitWelt = (id) => [{ name: landName(iso), farbe: "var(--reihe-1)", punkte: r[id] }, iso === "WLD" ? null : { name: t("Welt", "World"), farbe: "var(--reihe-2)", punkte: welt.reihen[id] }].filter(Boolean);
   fuelle(ziel, 
-    el("div", { class: "landkopf" }, el("div", {}, el("h1", { text: landName(iso) }), el("p", { class: "vorspann", text: kurzfassung(iso, r) })), wahl),
+    el("div", { class: "landkopf" }, el("div", {}, el("h1", { text: landName(iso) }), el("p", { class: "vorspann", text: kurzfassung(iso, r) }),
+      el("p", { class: "wegweiser" }, el("a", { href: `#/wege/${iso}`, text: t("Lösungswege", "Pathways") }), istAggregat(iso) ? null : el("a", { href: `#/lage/${iso}`, text: t("Lagebild", "Briefing") }), el("a", { href: `#/studien/${iso}`, text: t("Studien", "Studies") }))), wahl),
     el("div", { class: "kacheln" }, KACHELN.map((id) => kachel(kennzahl(id), r[id]))),
     de ? zieleKarte(de) : null,
     el("div", { class: "raster" },
@@ -105,6 +106,7 @@ async function ansichtLand(ziel, iso, abschnitt) {
       verlaufKarte({ id: "emissionen", titel: t("CO₂ pro Kopf", "CO₂ per capita"), unter: t("Fossile Emissionen einschließlich Zement, nach Entstehungsort", "Fossil emissions including cement, by place of origin"), einheit: "t", quellen: ["gcb"], ab: 1990, reihen: mitWelt("co2_pro_kopf") }),
       verlaufKarte({ id: "emissionen-gesamt", titel: t("CO₂-Emissionen gesamt", "Total CO₂ emissions"), unter: t("Fossile Emissionen einschließlich Zement", "Fossil emissions including cement"), einheit: "Mt", quellen: ["gcb"], ab: 1990, reihen: [{ name: landName(iso), farbe: "var(--reihe-1)", punkte: r.co2_mt }] }),
       verlaufKarte({ id: "intensitaet", titel: t("CO₂ je Kilowattstunde Strom", "CO₂ per kilowatt-hour"), unter: t("Je tiefer, desto sauberer der Strom", "The lower, the cleaner the electricity"), einheit: "g", stellen: 0, quellen: ["ember"], reihen: mitWelt("co2_intensitaet") })),
+    land.mix?.jahre.length ? hundertKarte(land.mix) : null,
     rechnerKarte(land),
     de ? deutschlandTeil(de) : null);
   if (abschnitt) document.getElementById(abschnitt)?.scrollIntoView();
